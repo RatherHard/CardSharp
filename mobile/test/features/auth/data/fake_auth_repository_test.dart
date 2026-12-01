@@ -1,4 +1,4 @@
-﻿import 'package:cardsharp/features/auth/data/fake_auth_repository.dart';
+import 'package:cardsharp/features/auth/data/fake_auth_repository.dart';
 import 'package:cardsharp/features/auth/domain/auth_repository.dart';
 import 'package:cardsharp/features/auth/domain/development_account.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,30 +15,43 @@ void main() {
       final repository = FakeAuthRepository(InMemoryAuthStorage());
 
       final user = await repository.signIn(
-        username: DevelopmentAccount.username,
-        password: DevelopmentAccount.password,
+        username: DevelopmentAccount.primary.username,
+        password: DevelopmentAccount.primary.password,
       );
 
-      expect(user.username, DevelopmentAccount.username);
-      expect((await repository.currentUser())?.id, DevelopmentAccount.username);
+      expect(user.username, DevelopmentAccount.primary.username);
+      expect((await repository.currentUser())?.id, DevelopmentAccount.primary.username);
+    });
+
+    test('三个内置账号都能登录，切号后 currentUser 跟着变', () async {
+      final repository = FakeAuthRepository(InMemoryAuthStorage());
+
+      for (final DevelopmentAccount account in DevelopmentAccount.all) {
+        final user = await repository.signIn(
+          username: account.username,
+          password: account.password,
+        );
+        expect(user.username, account.username);
+        expect((await repository.currentUser())?.id, account.username);
+      }
     });
 
     test('账号前后空格被忽略', () async {
       final repository = FakeAuthRepository(InMemoryAuthStorage());
 
       final user = await repository.signIn(
-        username: '  ${DevelopmentAccount.username} ',
-        password: DevelopmentAccount.password,
+        username: '  ${DevelopmentAccount.primary.username} ',
+        password: DevelopmentAccount.primary.password,
       );
 
-      expect(user.username, DevelopmentAccount.username);
+      expect(user.username, DevelopmentAccount.primary.username);
     });
 
     test('密码错误抛 AuthException', () async {
       final repository = FakeAuthRepository(InMemoryAuthStorage());
 
       expect(
-        () => repository.signIn(username: DevelopmentAccount.username, password: 'wrong'),
+        () => repository.signIn(username: DevelopmentAccount.primary.username, password: 'wrong'),
         throwsA(
           isA<AuthException>().having(
             (AuthException e) => e.failure,
@@ -53,7 +66,7 @@ void main() {
       final repository = FakeAuthRepository(InMemoryAuthStorage());
 
       await expectLater(
-        repository.signIn(username: 'admin', password: DevelopmentAccount.password),
+        repository.signIn(username: 'admin', password: DevelopmentAccount.primary.password),
         throwsA(isA<AuthException>()),
       );
       expect(await repository.currentUser(), isNull);
@@ -64,8 +77,8 @@ void main() {
 
       expect(
         () => repository.signIn(
-          username: DevelopmentAccount.username,
-          password: '${DevelopmentAccount.password} ',
+          username: DevelopmentAccount.primary.username,
+          password: '${DevelopmentAccount.primary.password} ',
         ),
         throwsA(isA<AuthException>()),
       );
@@ -74,8 +87,8 @@ void main() {
     test('登录后 signOut 清空登录态', () async {
       final repository = FakeAuthRepository(InMemoryAuthStorage());
       await repository.signIn(
-        username: DevelopmentAccount.username,
-        password: DevelopmentAccount.password,
+        username: DevelopmentAccount.primary.username,
+        password: DevelopmentAccount.primary.password,
       );
 
       await repository.signOut();

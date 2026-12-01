@@ -27,8 +27,9 @@ class FakeAuthRepository implements AuthRepository {
     final String normalizedUsername = username.trim();
 
     // 密码不做 trim：尾随空格属于用户输入错误，应当登录失败而不是被悄悄纠正。
-    if (normalizedUsername != DevelopmentAccount.username ||
-        password != DevelopmentAccount.password) {
+    // 三个内置账号权限对等，任何一个都能登录；不存在的账号一律按凭据错误处理。
+    final DevelopmentAccount? account = DevelopmentAccount.findByUsername(normalizedUsername);
+    if (account == null || password != account.password) {
       throw const AuthException(AuthFailure.invalidCredentials);
     }
 

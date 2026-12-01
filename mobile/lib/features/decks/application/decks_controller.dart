@@ -47,7 +47,12 @@ final decksControllerProvider = AsyncNotifierProvider<DecksController, DeckListS
 
 class DecksController extends AsyncNotifier<DeckListState> {
   @override
-  Future<DeckListState> build() => _fetchFirstPage();
+  Future<DeckListState> build() {
+    // watch 仓储：换登录账号会换本地库，仓储实例随之变化，书架必须整体重拉，
+    // 否则会继续显示上一个账号的卡片集（provider 缓存串号）。
+    ref.watch(deckRepositoryProvider);
+    return _fetchFirstPage();
+  }
 
   Future<DeckListState> _fetchFirstPage() async {
     final PagedResult<Deck> page = await ref.read(fetchDecksUseCaseProvider).call();

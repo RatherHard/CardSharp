@@ -1,4 +1,4 @@
-﻿import 'package:cardsharp/core/network/page.dart';
+import 'package:cardsharp/core/network/page.dart';
 import 'package:cardsharp/features/auth/application/use_cases/sign_in_use_case.dart';
 import 'package:cardsharp/features/auth/application/use_cases/sign_out_use_case.dart';
 import 'package:cardsharp/features/auth/data/fake_auth_repository.dart';
@@ -23,18 +23,18 @@ void main() {
       final useCase = SignInUseCase(repository);
 
       final user = await useCase(
-        username: DevelopmentAccount.username,
-        password: DevelopmentAccount.password,
+        username: DevelopmentAccount.primary.username,
+        password: DevelopmentAccount.primary.password,
       );
 
-      expect(user.username, DevelopmentAccount.username);
+      expect(user.username, DevelopmentAccount.primary.username);
     });
 
     test('SignIn 把仓储的认证失败原样抛给上层', () async {
       final useCase = SignInUseCase(FakeAuthRepository(InMemoryAuthStorage()));
 
       await expectLater(
-        useCase(username: DevelopmentAccount.username, password: 'wrong'),
+        useCase(username: DevelopmentAccount.primary.username, password: 'wrong'),
         throwsA(isA<AuthException>()),
       );
     });
@@ -42,8 +42,8 @@ void main() {
     test('SignOut 清掉仓储里的登录态', () async {
       final repository = FakeAuthRepository(InMemoryAuthStorage());
       await repository.signIn(
-        username: DevelopmentAccount.username,
-        password: DevelopmentAccount.password,
+        username: DevelopmentAccount.primary.username,
+        password: DevelopmentAccount.primary.password,
       );
 
       await SignOutUseCase(repository)();

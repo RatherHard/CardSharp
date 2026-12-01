@@ -39,9 +39,12 @@ abstract final class AppStrings {
   /// 登录失败提示：账号或密码不对。
   static const String loginInvalidCredentials = '用户名或密码不正确';
 
-  /// 登录页底部的「测试账号」提示。
-  static String loginTestAccountHint(String username, String password) =>
-      '测试账号：$username / $password';
+  /// 登录页底部的内置账号提示：三个账号逐行列出，供演示时切换身份。
+  static const String loginDevelopmentAccountsTitle = '内置测试账号（密码均为 123456）';
+
+  /// 一行内置账号的展示：`用户名 / 密码`。密码不自动填充，只能手输。
+  static String loginDevelopmentAccountLine(String username, String password) =>
+      '$username / $password';
 
   // ---------------------------------------------------------------- 侧栏
   static const String drawerGuestName = '请登录';

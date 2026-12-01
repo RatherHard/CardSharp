@@ -1,4 +1,4 @@
-﻿import 'package:cardsharp/core/di/repository_providers.dart';
+import 'package:cardsharp/core/di/repository_providers.dart';
 import 'package:cardsharp/core/l10n/app_strings.dart';
 import 'package:cardsharp/core/theme/app_theme.dart';
 import 'package:cardsharp/core/theme/theme_controller.dart';
@@ -53,8 +53,8 @@ void main() {
   }
 
   Future<void> signIn() => authRepository().signIn(
-    username: DevelopmentAccount.username,
-    password: DevelopmentAccount.password,
+    username: DevelopmentAccount.primary.username,
+    password: DevelopmentAccount.primary.password,
   );
 
   testWidgets('未登录时账号区显示「请登录」，退出按钮不可点', (WidgetTester tester) async {
@@ -77,7 +77,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(const ValueKey<String>('settings_username'))).data,
-      DevelopmentAccount.username,
+      DevelopmentAccount.primary.username,
     );
     final TextButton signOut = tester.widget<TextButton>(
       find.byKey(const ValueKey<String>('settings_sign_out_button')),

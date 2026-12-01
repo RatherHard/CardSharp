@@ -80,11 +80,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_username_field')),
-      DevelopmentAccount.username,
+      DevelopmentAccount.primary.username,
     );
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_password_field')),
-      DevelopmentAccount.password,
+      DevelopmentAccount.primary.password,
     );
     await tester.tap(find.byKey(const ValueKey<String>('login_submit_button')));
     await tester.pumpAndSettle();
@@ -136,11 +136,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_username_field')),
-      DevelopmentAccount.username,
+      DevelopmentAccount.primary.username,
     );
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_password_field')),
-      DevelopmentAccount.password,
+      DevelopmentAccount.primary.password,
     );
     await tester.tap(find.byKey(const ValueKey<String>('login_submit_button')));
     await tester.pumpAndSettle();

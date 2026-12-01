@@ -157,16 +157,31 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           )
                         : const Text(AppStrings.loginSubmit),
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    AppStrings.loginTestAccountHint(
-                      DevelopmentAccount.username,
-                      DevelopmentAccount.password,
-                    ),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  const SizedBox(height: 24),
+                  // 三个内置账号逐行列出来：演示时按需切换身份，密码不自动填充。
+                  Column(
+                    key: const ValueKey<String>('login_development_accounts'),
+                    children: <Widget>[
+                      Text(
+                        AppStrings.loginDevelopmentAccountsTitle,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      for (final DevelopmentAccount account in DevelopmentAccount.all)
+                        Text(
+                          AppStrings.loginDevelopmentAccountLine(
+                            account.username,
+                            account.password,
+                          ),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),

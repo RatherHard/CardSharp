@@ -57,12 +57,37 @@ class LocalCards extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+/// 建库时写入的预置卡片集。
+///
+/// 只给演示账号用（数据见 `features/decks/data/local_library_seed.dart`）：
+/// 普通测试库传空列表，保持「空库 = 空状态」的既有行为。
+class LocalSeedDeck {
+  const LocalSeedDeck({
+    required this.id,
+    required this.title,
+    this.description = '',
+    this.color = '',
+    this.cards = const <String>[],
+  });
+
+  final String id;
+  final String title;
+  final String description;
+  final String color;
+
+  /// 每张卡片的 `fields` JSON 原文（与 `cards.fields` 列同形状）。
+  final List<String> cards;
+}
+
 /// 本地缓存数据库。
 ///
 /// 只存「服务端数据的副本」，不存排程结果、不计算 `due_at`（ADR-004 / ADR-006）。
 @DriftDatabase(tables: <Type>[LocalDecks, LocalCards])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e);
+  AppDatabase(super.e, {this.seed = const <LocalSeedDeck>[]});
+
+  /// 只在新库创建那一刻写入的预置数据；空列表表示不预置。
+  final List<LocalSeedDeck> seed;
 
   @override
   int get schemaVersion => 3;
@@ -71,6 +96,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+      await _insertSeedDecks();
     },
     onUpgrade: (Migrator m, int from, int to) async {
       // v1 → v2：卡片增加「跟着哪个卡片集一起进回收站」的标记。
@@ -84,4 +110,36 @@ class AppDatabase extends _$AppDatabase {
       }
     },
   );
+
+  /// 建库时写入预置卡片集与卡片。
+  ///
+  /// 只在 `onCreate` 里调用一次：已有库不会重复写，也不会覆盖用户数据。
+  Future<void> _insertSeedDecks() async {
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    for (int index = 0; index < seed.length; index++) {
+      final LocalSeedDeck deck = seed[index];
+      await into(localDecks).insert(
+        LocalDecksCompanion.insert(
+          id: deck.id,
+          title: deck.title,
+          description: Value<String>(deck.description),
+          color: Value<String>(deck.color),
+          createdAt: now + index,
+          updatedAt: now + index,
+        ),
+      );
+      for (int cardIndex = 0; cardIndex < deck.cards.length; cardIndex++) {
+        await into(localCards).insert(
+          LocalCardsCompanion.insert(
+            id: '${deck.id}-card-$cardIndex',
+            deckId: deck.id,
+            fields: deck.cards[cardIndex],
+            sortOrder: Value<int>(cardIndex),
+            createdAt: now + index,
+            updatedAt: now + index,
+          ),
+        );
+      }
+    }
+  }
 }

@@ -1,4 +1,5 @@
-﻿import 'package:cardsharp/core/di/repository_providers.dart';
+import 'package:cardsharp/core/di/repository_providers.dart';
+import 'package:cardsharp/core/l10n/app_strings.dart';
 import 'package:cardsharp/app.dart';
 import 'package:cardsharp/features/auth/data/fake_auth_repository.dart';
 import 'package:cardsharp/features/auth/domain/development_account.dart';
@@ -49,11 +50,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_username_field')),
-      DevelopmentAccount.username,
+      DevelopmentAccount.primary.username,
     );
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_password_field')),
-      DevelopmentAccount.password,
+      DevelopmentAccount.primary.password,
     );
     await tester.tap(find.byKey(const ValueKey<String>('login_submit_button')));
     await tester.pumpAndSettle();
@@ -68,11 +69,11 @@ void main() {
     await _pumpApp(tester);
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_username_field')),
-      DevelopmentAccount.username,
+      DevelopmentAccount.primary.username,
     );
     await tester.enterText(
       find.byKey(const ValueKey<String>('login_password_field')),
-      DevelopmentAccount.password,
+      DevelopmentAccount.primary.password,
     );
     await tester.tap(find.byKey(const ValueKey<String>('login_submit_button')));
     await tester.pumpAndSettle();
@@ -86,5 +87,43 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey<String>('login_submit_button')), findsOneWidget);
+  });
+
+  testWidgets('登录页列出三个内置账号，用户名不自动填充', (WidgetTester tester) async {
+    await _pumpApp(tester);
+
+    expect(find.text(AppStrings.loginDevelopmentAccountsTitle), findsOneWidget);
+    for (final DevelopmentAccount account in DevelopmentAccount.all) {
+      expect(
+        find.text(AppStrings.loginDevelopmentAccountLine(account.username, account.password)),
+        findsOneWidget,
+      );
+    }
+
+    final TextField usernameField = tester.widget<TextField>(
+      find.byKey(const ValueKey<String>('login_username_field')),
+    );
+    expect(usernameField.controller?.text, isEmpty);
+    final TextField passwordField = tester.widget<TextField>(
+      find.byKey(const ValueKey<String>('login_password_field')),
+    );
+    expect(passwordField.controller?.text, isEmpty);
+  });
+
+  testWidgets('社区演示账号能登录并进入书架', (WidgetTester tester) async {
+    await _pumpApp(tester);
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('login_username_field')),
+      'community-test1',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('login_password_field')),
+      DevelopmentAccount.defaultPassword,
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('login_submit_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<String>('shelf_search_field')), findsOneWidget);
   });
 }
