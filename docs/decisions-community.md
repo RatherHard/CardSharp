@@ -102,9 +102,16 @@
 - 登录页逐行列出三个账号、不自动填充：`cardsharp/mobile/lib/features/auth/presentation/login_page.dart`。
 - 当前用户改为由登录态推导：`cardsharp/mobile/lib/core/storage/storage_providers.dart` 的 `currentUserIdProvider` 默认 `null`，由 `cardsharp/mobile/lib/main.dart` 覆盖。
 - 本地库随登录用户开关：`cardsharp/mobile/lib/main.dart` 的 `appDatabaseProvider`（换人即关旧库开新库）；`cardsharp/mobile/lib/features/decks/application/decks_controller.dart` watch 仓储，换账号自动重拉书架（D1）。
-- 每个内置账号首次登录预置 1 个卡片集（各 3 张卡）：`cardsharp/mobile/lib/features/decks/data/local_library_seed.dart`（D14 的本地部分；广场两条空仓库随 M2 共享库一起做）。
-- 共享库 `community_mock.db` 三表尚未建：M1 不动社区，M2 做广场时落地。
+- 每个内置账号首次登录预置 1 个卡片集（各 3 张卡）：`cardsharp/mobile/lib/features/decks/data/local_library_seed.dart`（D14 的本地部分）。
+
+### M2 共享库 + 社区广场（已完成，2026-12-01）
+
+- 共享库：`cardsharp/mobile/lib/features/community/data/community_database.dart`——`community_mock.db` 三表 `communityRepos` / `communityRepoCards` / `communityLinks`（schemaVersion 1），建库时预置两条空仓库（作者分别是两个社区测试账号，D14）。
+- 组合根：`cardsharp/mobile/lib/main.dart` 新增 `communityDatabaseProvider`，**不随登录用户开关**（D15）；`communityRepositoryProvider` 在 `cardsharp/mobile/lib/core/di/repository_providers.dart` 声明端口，实现 `cardsharp/mobile/lib/features/community/data/local_community_repository.dart` 负责分页与 star / 下载 / fork 现算。
+- 广场页：`cardsharp/mobile/lib/features/community/presentation/community_plaza_page.dart`，替换原社区占位屏（`cardsharp/mobile/lib/core/router/app_router.dart`）；列表 / 空态 / 错误重试齐全，点条目先提示「详情即将上线」（M3 才做详情）。
+- 测试：`cardsharp/mobile/test/features/community/` 三个文件 10 例（建库种子、查询与计数、广场渲染/空态/错误态）；全量 246 例通过。
+- 实机验证：三账号中任一账号登录后，社区 Tab 均能看到另外两个账号的占位仓库；重启 App 不重复写入占位仓库。
 
 ### 待做
 
-M2 共享库 + 广场（含两条空仓库种子）、M3 仓库详情 + star / 下载 / fork、M4 发布 / 推送、M5 我的社区 + 搜索占位悬浮球。
+M3 仓库详情 + star / 下载 / fork、M4 发布 / 推送、M5 我的社区 + 搜索占位悬浮球。
