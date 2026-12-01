@@ -1,7 +1,8 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/cards/domain/card_repository.dart';
+import '../../features/community/domain/community_repository.dart';
 import '../../features/decks/domain/deck_repository.dart';
 
 /// 仓储端口（domain 接口）的唯一声明处。
@@ -24,4 +25,8 @@ final Provider<CardRepository> cardRepositoryProvider = Provider<CardRepository>
 
 final Provider<DeckRepository> deckRepositoryProvider = Provider<DeckRepository>(
   (Ref ref) => throw StateError('deckRepositoryProvider 未注入：请在组合根 main.dart 覆盖'),
+);
+
+final Provider<CommunityRepository> communityRepositoryProvider = Provider<CommunityRepository>(
+  (Ref ref) => throw StateError('communityRepositoryProvider 未注入：请在组合根 main.dart 覆盖'),
 );

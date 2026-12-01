@@ -14,6 +14,8 @@ import 'features/auth/data/auth_storage.dart';
 import 'features/auth/data/fake_auth_repository.dart';
 import 'features/auth/domain/auth_state.dart';
 import 'features/cards/data/local_card_repository.dart';
+import 'features/community/data/community_database.dart';
+import 'features/community/data/local_community_repository.dart';
 import 'features/decks/data/asset_bundled_deck_loader.dart';
 import 'features/decks/data/file_deck_cover_service.dart';
 import 'features/decks/data/local_deck_repository.dart';
@@ -38,6 +40,19 @@ final Provider<AppDatabase?> appDatabaseProvider = Provider<AppDatabase?>((Ref r
     driftDatabase(name: databaseFileNameFor(userId)),
     seed: localLibrarySeedFor(userId),
   );
+  ref.onDispose(() => unawaited(database.close()));
+  return database;
+});
+
+/// 社区共享库：所有账号共用一份 `community_mock.db`（决策 D15）。
+///
+/// 与 `appDatabaseProvider` 的关键差别：它**不随登录用户开关**。共享库只在应用
+/// 启动时打开一次，登录 / 换账号都不会重建——否则「A 发布的仓库 B 看不到」，
+/// 社区就演不出来了。应用退出时统一关闭。
+final Provider<CommunityDatabase> communityDatabaseProvider = Provider<CommunityDatabase>((
+  Ref ref,
+) {
+  final CommunityDatabase database = CommunityDatabase(driftDatabase(name: 'community_mock.db'));
   ref.onDispose(() => unawaited(database.close()));
   return database;
 });
@@ -75,6 +90,10 @@ Future<void> main() async {
           }
           return LocalDeckRepository(database);
         }),
+        // 社区仓储：跨账号共享库，不依赖登录态（广场在登录后才会被访问）。
+        communityRepositoryProvider.overrideWith(
+          (Ref ref) => LocalCommunityRepository(ref.watch(communityDatabaseProvider)),
+        ),
         // 本机能力：系统文件选择器、内置示例 asset、封面图存储。
         // 三者都是端口，实现类只允许出现在这个组合根里。
         importFilePickerProvider.overrideWithValue(const SystemImportFilePicker()),

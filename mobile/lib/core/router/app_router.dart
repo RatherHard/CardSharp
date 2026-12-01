@@ -6,6 +6,7 @@ import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/domain/auth_state.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/cards/presentation/card_page.dart';
+import '../../features/community/presentation/community_plaza_page.dart';
 import '../../features/decks/presentation/deck_detail_page.dart';
 import '../../features/decks/presentation/shelf_page.dart';
 import '../../features/review/presentation/review_page.dart';
@@ -118,7 +119,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
               GoRoute(
                 path: kCommunityPath,
                 name: 'community',
-                builder: (_, _) => const PlaceholderScreen(),
+                builder: (_, _) => const CommunityPlazaPage(),
               ),
             ],
           ),
