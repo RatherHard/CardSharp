@@ -130,7 +130,7 @@
 ### M5 我的社区 + 双页入口 + 广场搜索栏（已完成，2026-12-02）
 
 - 卡片 Tab 改为双页 `PageView`：书架 ↔ 我的社区（`cardsharp/mobile/lib/features/decks/presentation/decks_home_view.dart`），底部指示器可点；侧栏新增「我的社区」（D11）。
-- 我的社区~~三段~~ **两段（M6 起）**：我的仓库 / 我 Star 的（`cardsharp/mobile/lib/features/community/presentation/my_community_page.dart`），空态、点行进仓库详情。
+- 我的社区~~三段~~ **两段（M6 起）**：我的仓库 / 我 Star 的（`cardsharp/mobile/lib/features/community/presentation/my_community_page.dart`），空态、点行进仓库详情；内嵌页标题栏只留「我的社区 + 侧栏」，返回箭头已删除（回书架靠外层左滑，维护者 2026-12-02 要求）。
 - 广场：单列列表（标题 / 简介 / 作者与卡片数 / 计数），顶部搜索框对已加载仓库按标题、简介、作者做本地过滤；原悬浮球方案已废弃（D12 改为搜索栏，接入后端后换全量搜索）。
 - 测试：仓库详情 6 例、我的社区 2 例、广场 7 例、发布/推送 2 例、卡片 Tab 双页 3 例；全量 **273 例**通过（M6 后为 270 例，见 M6）。
 - 实机验证（2026-12-02，emulator-5554）：test 发布「五十音」→ test1 在广场看到并 star（收藏 1）/ 下载到书架（当时还演示过 Fork，M6 已删除该能力）。（截图目录 `cardsharp-artifacts/evidence/2026-12-02-community-m3m5/`；M6 后的截图见 `2026-12-02-community-nofork/`）
