@@ -1,6 +1,6 @@
 # 社区功能决策记录（2026-12-01）
 
-> 状态：已落地。已定 20 条（D4/D9/D10 已被 D16/D20 废止），共享库 schema 已由维护者批准（「都同意，开工吧」）；M1–M6（多账号/分库/种子 → 共享库+广场 → 详情+star/下载 → 发布/推送 → 我的社区+双页+广场搜索栏 → 删除 fork、统一「添加到书架」）代码与实机验证均已完成，PR 与正式搜索仍待做。
+> 状态：已落地。已定 21 条（D4/D9/D10 已被 D16/D20 废止），共享库 schema 已由维护者批准（「都同意，开工吧」）；M1–M6（多账号/分库/种子 → 共享库+广场 → 详情+star/下载 → 发布/推送 → 我的社区+双页+广场搜索栏 → 删除 fork、统一「添加到书架」）代码与实机验证均已完成，PR 与正式搜索仍待做。
 > 背景：`docs/02` / `docs/03` 把社区划在 MVP 外（V2）；本轮由维护者决定提前落地。
 > 范围：只做社区功能；后端另开一轮，本轮用「本地模拟后端」把界面与交互跑通。
 
@@ -28,6 +28,7 @@
 | D18 | 详情页只保留一个动作：「添加到书架」/ 已在书架时显示「已添加到书架」（禁用）；推送入口只留在卡片集详情页 | 维护者 2026-12-02 |
 | D19 | 判断「在书架上」= 该仓库的下载记录指向的本地卡片集仍存在；作者本人仓库也可用 source_deck_id 对应的本地卡片集判断 | 让作者看到自己的内容在书架时状态一致 |
 | D20 | 删除卡片页的「我的社区」（书架 ↔ 我的社区 双页取消，/ 直接是书架），「我的社区」只留侧栏入口；底部第三个 Tab 与广场标题改名为「社区广场」 | 维护者 2026-12-02：直接删除卡片页面的我的社区，只留侧边栏的 |
+| D21 | 卡片页恢复双页滑动，但两页是「书架 ↔ 收藏」：第 2 页收藏 = 我在社区广场 Star 过的仓库（只读列表，点进仓库详情），不是「我的社区」；「我的社区」仍只走侧栏 | 维护者 2026-12-02：将卡片页面分为「书架」和「收藏」两个部分，通过滑动切换 |
 
 ## 二、共享库 schema（已批准）
 
@@ -152,6 +153,15 @@
 - 改名：`cardsharp/mobile/lib/core/l10n/app_strings.dart` 的 `tabCommunity` 改为「社区广场」，底部 Tab 与广场标题同步；广场空态/错误文案改为「社区广场还没有仓库」「社区广场加载失败」。
 - 测试：删双页 3 例后全量 **267 例**通过，format / analyze 干净。
 - 实机验证（emulator-5554）：书架页无页码点；底部 Tab 显示「社区广场」；广场标题「社区广场」；侧栏「我的社区」仍可达。（截图目录 `cardsharp-artifacts/evidence/2026-12-02-community-nofork/`：15-shelf-no-pager.png、16-plaza-renamed.png、17-mine-from-drawer.png）
+
+### M8 卡片页恢复「书架 ↔ 收藏」双页（已完成，2026-12-02）
+
+- 新增 `cardsharp/mobile/lib/features/community/presentation/favorite_repos_page.dart`：`FavoriteReposPage` 读 `mineStarReposProvider`（我 Star 的仓库），头部「收藏 + 侧栏按钮」（`favorites_drawer_button`），列表 Key `favorites_list`、空态 `favorites_empty`、错误态 `favorites_error` / `favorites_retry`，点行进 `/repo/:repoId`。
+- 恢复 `cardsharp/mobile/lib/features/decks/presentation/decks_home_view.dart`（`PageView` + `_KeepAlivePage` + 页码点 `decks_pager_shelf` / `decks_pager_favorites`，标签「书架 / 收藏」），第 2 页换成 `FavoriteReposPage`；`cardsharp/mobile/lib/core/router/app_router.dart` 的 `/` builder 改为 `const DecksHomeView()`。
+- `cardsharp/mobile/lib/features/community/presentation/my_community_page.dart` 简化：去掉 `asRoute` 与内嵌标题栏，只保留独立路由形态（`MyCommunityPage` = Scaffold + 两段 Tab）。
+- 文案：`app_strings_community.dart` 新增 `communityPagerShelf/communityPagerFavorites/communityFavoritesTitle/communityFavoritesEmptyTitle/communityFavoritesEmptySubtitle/communityFavoritesFailed`。
+- 测试：`test/features/decks/presentation/decks_home_view_test.dart` 4 例 + `test/features/community/presentation/favorite_repos_page_test.dart` 2 例；全量 **273 例**通过。
+- 实机验证（emulator-5554）：书架页底部出现「书架 / 收藏」页码点；左滑到收藏页，列出当前账号 Star 过的 3 个仓库，点页码点可切回。（截图 `cardsharp-artifacts/evidence/2026-12-02-community-nofork/18-shelf-with-pager.png`、`19-favorites-page.png`）
 
 ### 待做
 
