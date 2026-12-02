@@ -123,6 +123,51 @@ void main() {
     expect(find.text('社区还没有仓库'), findsOneWidget);
   });
 
+  testWidgets('搜索框按标题/作者过滤，清空后恢复', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final FakeCommunityRepository repository = FakeCommunityRepository(
+      repos: <CommunityRepo>[
+        _repo(),
+        _repo(id: 'repo-2', authorId: 'community-test2', title: 'N2 核心词汇 · 职场篇'),
+      ],
+    );
+    await _pumpPlaza(tester, repository);
+
+    await tester.enterText(find.byKey(const ValueKey<String>('community_search_field')), '职场');
+    await tester.pumpAndSettle();
+    expect(find.text('N2 核心词汇 · 职场篇'), findsOneWidget);
+    expect(find.text('N2 核心词汇 · 环境篇'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('community_search_field')),
+      'community-test1',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('community_repo_repo-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('community_repo_repo-2')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey<String>('community_search_clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('community_repo_repo-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('community_repo_repo-2')), findsOneWidget);
+  });
+
+  testWidgets('搜索无结果时显示空态', (WidgetTester tester) async {
+    final FakeCommunityRepository repository = FakeCommunityRepository(
+      repos: <CommunityRepo>[_repo()],
+    );
+    await _pumpPlaza(tester, repository);
+
+    await tester.enterText(find.byKey(const ValueKey<String>('community_search_field')), '不存在的关键词');
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<String>('community_search_no_result')), findsOneWidget);
+    expect(find.text('没有找到匹配的仓库'), findsOneWidget);
+  });
+
   testWidgets('加载失败显示错误态，点重试重新查询', (WidgetTester tester) async {
     final FakeCommunityRepository repository = FakeCommunityRepository(
       repos: <CommunityRepo>[_repo()],

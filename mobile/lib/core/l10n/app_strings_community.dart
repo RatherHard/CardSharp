@@ -91,5 +91,9 @@ abstract final class AppStringsCommunity {
   // ---------------------------------------------------------------- 书架/社区双页
   static const String communityPagerShelf = '书架';
   static const String communityPagerMine = '我的社区';
-  static const String communitySearchComingSoon = '社区搜索即将上线';
+
+  // ---------------------------------------------------------------- 广场搜索
+  static const String communitySearchHint = '搜索仓库、简介或作者';
+  static const String communitySearchEmptyTitle = '没有找到匹配的仓库';
+  static const String communitySearchEmptySubtitle = '换个关键词试试';
 }
