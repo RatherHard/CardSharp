@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/network/page.dart';
 import '../../cards/domain/card.dart';
+import '../domain/community_deck_state.dart';
 import '../domain/community_repo.dart';
 import '../domain/community_repo_card.dart';
 import '../domain/community_repo_draft.dart';
@@ -136,6 +137,42 @@ class LocalCommunityRepository implements CommunityRepository {
       return null;
     }
     return _toRepo(row, viewerId: row.authorId);
+  }
+
+  @override
+  Future<CommunityDeckState> fetchDeckState(String deckId, {required String userId}) async {
+    final CommunityRepoRow? published =
+        await (_db.select(_db.communityRepos)
+              ..where((CommunityRepos t) => t.sourceDeckId.equals(deckId) & t.deletedAt.isNull())
+              ..limit(1))
+            .getSingleOrNull();
+    if (published != null) {
+      final CommunityRepo repo = await _toRepo(published, viewerId: userId);
+      return CommunityDeckState(status: CommunityDeckStatus.published, repo: repo);
+    }
+    final CommunityLinkRow? download =
+        await (_db.select(_db.communityLinks)..where(
+              (CommunityLinks t) => t.localDeckId.equals(deckId) & t.kind.equals('download'),
+            ))
+            .getSingleOrNull();
+    if (download == null) {
+      return const CommunityDeckState.unpublished();
+    }
+    final CommunityRepoRow? source =
+        await (_db.select(_db.communityRepos)
+              ..where((CommunityRepos t) => t.id.equals(download.repoId) & t.deletedAt.isNull())
+              ..limit(1))
+            .getSingleOrNull();
+    if (source == null) {
+      return const CommunityDeckState.unpublished();
+    }
+    final CommunityRepo repo = await _toRepo(source, viewerId: userId);
+    return CommunityDeckState(
+      status: repo.authorId == userId
+          ? CommunityDeckStatus.downloadedFromSelf
+          : CommunityDeckStatus.downloadedFromOther,
+      repo: repo,
+    );
   }
 
   @override

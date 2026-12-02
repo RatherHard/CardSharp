@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/repository_providers.dart';
 import '../../../core/network/page.dart';
 import '../../decks/application/decks_controller.dart';
+import '../domain/community_deck_state.dart';
 import '../domain/community_repo.dart';
 import '../domain/community_repo_card.dart';
 import '../domain/community_repository.dart';
@@ -152,18 +153,17 @@ final communityViewerStateProvider = FutureProvider.family<CommunityViewerState,
   return ref.watch(communityRepositoryProvider).fetchViewerState(repoId, userId: userId);
 });
 
-/// 某个本地卡片集已发布到社区的仓库（未发布 / 不是自己发布时返回 null）。
+/// 某个本地卡片集在社区里的状态（未推送 / 已上传 / 从社区下载的他人或自己仓库）。
 ///
-/// 卡片集详情页据此决定按钮文案：「发布到社区」还是「推送更新」。
-final publishedRepoForDeckProvider = FutureProvider.family<CommunityRepo?, String>((
+/// 卡片集详情页据此显示状态行并决定按钮：发布到社区、推送更新，或（他人仓库）
+/// 提示「只能提交 PR」。
+final deckCommunityStateProvider = FutureProvider.family<CommunityDeckState, String>((
   Ref ref,
   String deckId,
-) async {
+) {
   final String? userId = ref.watch(communityUserIdProvider);
-  if (userId == null) return null;
-  final CommunityRepo? repo = await ref
-      .watch(communityRepositoryProvider)
-      .findRepoBySourceDeckId(deckId);
-  if (repo == null || repo.authorId != userId) return null;
-  return repo;
+  if (userId == null) {
+    return Future<CommunityDeckState>.value(const CommunityDeckState.unpublished());
+  }
+  return ref.watch(communityRepositoryProvider).fetchDeckState(deckId, userId: userId);
 });

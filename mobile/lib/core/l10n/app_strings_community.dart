@@ -54,6 +54,7 @@ abstract final class AppStringsCommunity {
   static const String communityNotAuthor = '这不是你发布的仓库，无法推送更新';
   static const String communityAlreadyPublished = '这个卡片集已发布过，请改用「推送更新」';
   static const String communityAddToShelfTitle = '添加到书架';
+  static const String communityPushRequiresPr = '他人仓库：本地改动只能提交 PR（PR 暂未开放）';
 
   static String communityAddToShelfConfirm(String title) => '把「$title」添加到本地书架？之后可以离线查看。';
 
@@ -78,6 +79,17 @@ abstract final class AppStringsCommunity {
   static const String communityFavoritesEmptyTitle = '还没有收藏过仓库';
   static const String communityFavoritesEmptySubtitle = '在社区广场点星标，收藏的仓库会出现在这里';
   static const String communityFavoritesFailed = '收藏加载失败';
+
+  // ---------------------------------------------------------------- 卡片集社区状态
+  static const String communityStatusLocal = '本地未推送';
+
+  static String communityStatusPublished(int version) => '已上传到社区 · v$version';
+
+  static const String communityStatusDownloadedOther = '来自社区';
+  static const String communityStatusDownloadedSelf = '来自社区（自己的仓库）';
+
+  /// 下载副本的来源行：仓库名 + 作者。
+  static String communitySourceLine(String repoTitle, String author) => '来源：$repoTitle · @$author';
 
   // ---------------------------------------------------------------- 广场搜索
   static const String communitySearchHint = '搜索仓库、简介或作者';

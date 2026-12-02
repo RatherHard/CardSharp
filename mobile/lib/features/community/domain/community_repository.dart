@@ -1,5 +1,6 @@
 import '../../../core/network/page.dart';
 import '../../cards/domain/card.dart';
+import 'community_deck_state.dart';
 import 'community_repo.dart';
 import 'community_repo_card.dart';
 import 'community_repo_draft.dart';
@@ -66,6 +67,12 @@ abstract interface class CommunityRepository {
 
   /// 按作者本地卡片集 id 找已发布的仓库；没发布过返回 null。
   Future<CommunityRepo?> findRepoBySourceDeckId(String sourceDeckId);
+
+  /// 本地卡片集在社区里的状态（详情页状态行与发布/推送按钮要用）。
+  ///
+  /// 对应关系不看名字：先按 `source_deck_id` 找自己发布的仓库，
+  /// 找不到再看下载记录（`local_deck_id`）找到来源仓库。
+  Future<CommunityDeckState> fetchDeckState(String deckId, {required String userId});
 
   /// 当前用户对某仓库的 star / 添加到书架状态。
   Future<CommunityViewerState> fetchViewerState(String repoId, {required String userId});

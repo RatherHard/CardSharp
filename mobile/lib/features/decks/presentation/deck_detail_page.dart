@@ -9,6 +9,7 @@ import '../../../core/network/api_error.dart';
 import '../../cards/application/cards_controller.dart';
 import '../../cards/domain/card.dart';
 import '../../community/application/community_providers.dart';
+import '../../community/domain/community_deck_state.dart';
 import '../../community/domain/community_repo.dart';
 import '../../community/domain/community_repository.dart';
 import '../../search/application/search_controller.dart';
@@ -114,10 +115,10 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       _ => const <Card>[],
     };
     final bool searching = _searchKeyword.trim().isNotEmpty;
-    // 已发布到社区的同一卡片集：按钮在「发布到社区 / 推送更新」之间切换。
-    final CommunityRepo? publishedRepo = ref
-        .watch(publishedRepoForDeckProvider(widget.deckId))
-        .value;
+    // 这张卡片集在社区里的状态：未推送 / 已上传 / 从社区下载（自己或他人）。
+    final CommunityDeckState communityState =
+        ref.watch(deckCommunityStateProvider(widget.deckId)).value ??
+        const CommunityDeckState.unpublished();
 
     return Scaffold(
       appBar: AppBar(
@@ -145,7 +146,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
             ),
           ),
         ),
-        actions: _buildActions(deck, cards, publishedRepo),
+        actions: _buildActions(deck, cards, communityState),
       ),
       body: SafeArea(
         top: false,
@@ -159,6 +160,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
                         deck,
                         cardsAsync,
                         cards,
+                        communityState,
                       ),
                       AsyncData<DeckListState>() => const _CenteredHint(
                         AppStrings.deckDetailNotFound,
@@ -202,7 +204,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         );
   }
 
-  List<Widget> _buildActions(Deck? deck, List<Card> cards, CommunityRepo? publishedRepo) {
+  List<Widget> _buildActions(Deck? deck, List<Card> cards, CommunityDeckState communityState) {
     if (deck == null) {
       return const <Widget>[];
     }
@@ -220,19 +222,35 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         ),
       ];
     }
+    // 社区入口三态：本地未推送 → 发布；自己的仓库 → 推送更新；
+    // 从社区下载的他人仓库 → 只能改本地后提交 PR，这里禁用并给出提示。
+    final Widget communityAction;
+    switch (communityState.status) {
+      case CommunityDeckStatus.published:
+      case CommunityDeckStatus.downloadedFromSelf:
+        communityAction = IconButton(
+          key: const ValueKey<String>('deck_community_action'),
+          tooltip: AppStringsCommunity.communityPushAction,
+          onPressed: () => _pushToCommunity(deck, cards, communityState.repo!),
+          icon: const Icon(Icons.cloud_upload_outlined),
+        );
+      case CommunityDeckStatus.downloadedFromOther:
+        communityAction = const IconButton(
+          key: ValueKey<String>('deck_community_action'),
+          tooltip: AppStringsCommunity.communityPushRequiresPr,
+          onPressed: null,
+          icon: Icon(Icons.cloud_off_outlined),
+        );
+      case CommunityDeckStatus.unpublished:
+        communityAction = IconButton(
+          key: const ValueKey<String>('deck_community_action'),
+          tooltip: AppStringsCommunity.communityPublishAction,
+          onPressed: () => _publishToCommunity(deck, cards),
+          icon: const Icon(Icons.public),
+        );
+    }
     return <Widget>[
-      // 社区入口：未发布时发布、已发布后推送更新（决策 D3/D11）。
-      // 用图标按钮：AppBar 里还要放搜索框，两个文字按钮已经占满右侧。
-      IconButton(
-        key: const ValueKey<String>('deck_community_action'),
-        tooltip: publishedRepo == null
-            ? AppStringsCommunity.communityPublishAction
-            : AppStringsCommunity.communityPushAction,
-        onPressed: publishedRepo == null
-            ? () => _publishToCommunity(deck, cards)
-            : () => _pushToCommunity(deck, cards, publishedRepo),
-        icon: Icon(publishedRepo == null ? Icons.public : Icons.cloud_upload_outlined),
-      ),
+      communityAction,
       // 图片导入入口放在「多选」旁边。本期只导入封面：后端 `decks` 契约里没有封面图
       // 字段，图片先由 `FileDeckCoverService` 存在本机；接入后端时换成服务端上传即可，
       // 这一层只依赖 `DeckCoverService` 端口，页面不用改。
@@ -254,7 +272,12 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
     ];
   }
 
-  Widget _buildBody(Deck deck, AsyncValue<List<Card>> cardsAsync, List<Card> cards) {
+  Widget _buildBody(
+    Deck deck,
+    AsyncValue<List<Card>> cardsAsync,
+    List<Card> cards,
+    CommunityDeckState communityState,
+  ) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: <Widget>[
@@ -266,6 +289,8 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
           onRemoveCoverImage: () => _removeCoverImage(deck),
           onPickColor: () => _pickDeckColor(deck),
         ),
+        const SizedBox(height: 12),
+        _CommunityStatus(state: communityState),
         const SizedBox(height: 24),
         Text(AppStrings.deckDetailCardsTitle, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 12),
@@ -344,7 +369,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         deck: deck,
         cards: cards,
       );
-      ref.invalidate(publishedRepoForDeckProvider(widget.deckId));
+      ref.invalidate(deckCommunityStateProvider(widget.deckId));
       ref.invalidate(communityPlazaControllerProvider);
       ref.invalidate(mineOwnReposProvider);
       _showMessage(AppStringsCommunity.communityPublishSuccess);
@@ -379,7 +404,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         deck: deck,
         cards: cards,
       );
-      ref.invalidate(publishedRepoForDeckProvider(widget.deckId));
+      ref.invalidate(deckCommunityStateProvider(widget.deckId));
       ref.invalidate(communityRepoDetailProvider(repo.id));
       ref.invalidate(communityRepoCardsProvider(repo.id));
       ref.invalidate(communityPlazaControllerProvider);
@@ -1019,6 +1044,58 @@ class _ExpandableInlineState extends State<_ExpandableInline> {
           ],
         );
       },
+    );
+  }
+}
+
+/// 卡片集的社区状态行：未推送 / 已上传 vN / 来自社区（附来源与作者）。
+class _CommunityStatus extends StatelessWidget {
+  const _CommunityStatus({required this.state});
+
+  final CommunityDeckState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final CommunityRepo? repo = state.repo;
+    final String label = switch (state.status) {
+      CommunityDeckStatus.unpublished => AppStringsCommunity.communityStatusLocal,
+      CommunityDeckStatus.published => AppStringsCommunity.communityStatusPublished(
+        repo?.version ?? 1,
+      ),
+      CommunityDeckStatus.downloadedFromOther => AppStringsCommunity.communityStatusDownloadedOther,
+      CommunityDeckStatus.downloadedFromSelf => AppStringsCommunity.communityStatusDownloadedSelf,
+    };
+    final IconData icon = switch (state.status) {
+      CommunityDeckStatus.unpublished => Icons.cloud_off_outlined,
+      CommunityDeckStatus.published => Icons.cloud_done_outlined,
+      CommunityDeckStatus.downloadedFromOther ||
+      CommunityDeckStatus.downloadedFromSelf => Icons.cloud_download_outlined,
+    };
+    return Column(
+      key: const ValueKey<String>('deck_community_status'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+        // 从社区下载的卡片集：写明来源仓库与作者（与名字无关，认的是仓库身份）。
+        if (state.isDownloaded && repo != null) ...<Widget>[
+          const SizedBox(height: 4),
+          Text(
+            AppStringsCommunity.communitySourceLine(repo.title, repo.authorName),
+            key: const ValueKey<String>('deck_community_source'),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
+      ],
     );
   }
 }
