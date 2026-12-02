@@ -121,7 +121,7 @@ void main() {
     await _pumpPlaza(tester, repository);
 
     expect(find.byKey(const ValueKey<String>('community_no_data')), findsOneWidget);
-    expect(find.text('社区还没有仓库'), findsOneWidget);
+    expect(find.text('社区广场还没有仓库'), findsOneWidget);
   });
 
   testWidgets('搜索框按标题/作者过滤，清空后恢复', (WidgetTester tester) async {
@@ -176,7 +176,7 @@ void main() {
     await _pumpPlaza(tester, repository);
 
     expect(find.byKey(const ValueKey<String>('community_error')), findsOneWidget);
-    expect(find.text('社区加载失败'), findsOneWidget);
+    expect(find.text('社区广场加载失败'), findsOneWidget);
     expect(repository.fetchCalls, 1);
 
     repository.shouldFail = false;

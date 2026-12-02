@@ -30,7 +30,7 @@ abstract final class AppStrings {
   // ---------------------------------------------------------------- 导航
   static const String tabDecks = '卡片';
   static const String tabAssistant = '助手';
-  static const String tabCommunity = '社区';
+  static const String tabCommunity = '社区广场';
   static const String settings = '设置';
 
   // ---------------------------------------------------------------- 登录

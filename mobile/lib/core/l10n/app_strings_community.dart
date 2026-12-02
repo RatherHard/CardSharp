@@ -6,9 +6,9 @@ part of 'app_strings.dart';
 /// （.githooks/pre-commit），社区文案按功能隔离，改社区只动这里。
 abstract final class AppStringsCommunity {
   // ---------------------------------------------------------------- 社区
-  static const String communityEmptyTitle = '社区还没有仓库';
-  static const String communityEmptySubtitle = '把卡片集发布到社区后，这里会显示公开仓库';
-  static const String communityLoadErrorTitle = '社区加载失败';
+  static const String communityEmptyTitle = '社区广场还没有仓库';
+  static const String communityEmptySubtitle = '把卡片集发布到社区广场后，这里会显示公开仓库';
+  static const String communityLoadErrorTitle = '社区广场加载失败';
   static const String communityLoadErrorRetry = '点此重试';
   static const String communityRepoNoDescription = '这个仓库还没有简介';
 
@@ -71,10 +71,6 @@ abstract final class AppStringsCommunity {
   static const String communityMineMenuTooltip = '侧栏';
   static const String communityMineFailed = '我的社区加载失败';
   static const String communityMineRetry = '重试';
-
-  // ---------------------------------------------------------------- 书架/社区双页
-  static const String communityPagerShelf = '书架';
-  static const String communityPagerMine = '我的社区';
 
   // ---------------------------------------------------------------- 广场搜索
   static const String communitySearchHint = '搜索仓库、简介或作者';
