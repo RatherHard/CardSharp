@@ -34,6 +34,9 @@ class FileDeckCoverService implements DeckCoverService {
   /// 允许接受的图片扩展名；其余一律按 png 存（解码交给 Flutter）。
   static const Set<String> _allowedExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp'};
 
+  /// 与时间戳一起组成文件名，保证同一微秒内连续换图也不会撞名。
+  static int _stampSequence = 0;
+
   final Future<Directory> Function() _directoryProvider;
   final Future<String?> Function() _pickImagePath;
 
@@ -82,7 +85,9 @@ class FileDeckCoverService implements DeckCoverService {
     final Directory directory = await _coversDirectory();
     final String extension = _extensionOf(picked);
     // 路径必须每次都变：`Image.file` 的缓存键是路径，覆盖同名文件后界面仍显示旧图。
-    final String stamp = DateTime.now().microsecondsSinceEpoch.toString();
+    // 时间戳之外再加自增序号：Windows 时钟精度约 15ms，两次快速换图会拿到同一微秒，
+    // 生成同名路径会让 `isNot(oldPath)` 类测试偶发失败。
+    final String stamp = '${DateTime.now().microsecondsSinceEpoch}-${_stampSequence++}';
     final String separator = Platform.pathSeparator;
     final File target = File('${directory.path}$separator$deckId-$stamp$extension');
     await source.copy(target.path);
