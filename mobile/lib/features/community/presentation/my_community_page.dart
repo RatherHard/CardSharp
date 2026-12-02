@@ -29,12 +29,11 @@ class MyCommunityPage extends StatelessWidget {
   }
 }
 
-/// 「我的社区」内容主体；[asRoute] 为 false 时带「返回书架 / 侧栏」头，用于左滑页。
+/// 「我的社区」内容主体；[asRoute] 为 false 时带「标题 + 侧栏」头，用于左滑页。
 class MyCommunityBody extends ConsumerWidget {
-  const MyCommunityBody({super.key, this.asRoute = false, this.onBackToShelf});
+  const MyCommunityBody({super.key, this.asRoute = false});
 
   final bool asRoute;
-  final VoidCallback? onBackToShelf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,7 +42,7 @@ class MyCommunityBody extends ConsumerWidget {
       length: 2,
       child: Column(
         children: <Widget>[
-          if (!asRoute) _EmbeddedHeader(onBackToShelf: onBackToShelf),
+          if (!asRoute) const _EmbeddedHeader(),
           Material(
             color: theme.colorScheme.surface,
             child: const TabBar(
@@ -80,23 +79,15 @@ class MyCommunityBody extends ConsumerWidget {
 }
 
 class _EmbeddedHeader extends StatelessWidget {
-  const _EmbeddedHeader({required this.onBackToShelf});
-
-  final VoidCallback? onBackToShelf;
+  const _EmbeddedHeader();
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
       child: Row(
         children: <Widget>[
-          IconButton(
-            key: const ValueKey<String>('mine_back_to_shelf'),
-            tooltip: AppStringsCommunity.communityMineBackToShelf,
-            onPressed: onBackToShelf,
-            icon: const Icon(Icons.arrow_back),
-          ),
           Expanded(
             child: Text(AppStringsCommunity.communityMineTitle, style: theme.textTheme.titleMedium),
           ),

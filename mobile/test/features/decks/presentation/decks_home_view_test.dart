@@ -52,7 +52,9 @@ void main() {
 
     expect(find.byKey(const ValueKey<String>('mine_tab_repos')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('mine_tab_stars')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('mine_back_to_shelf')), findsOneWidget);
+    // 标题栏保留，但返回箭头已删除：回书架靠外层左滑或底部页码点。
+    expect(find.byKey(const ValueKey<String>('mine_back_to_shelf')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('mine_drawer_button')), findsOneWidget);
   });
 
   testWidgets('点「我的社区」页码点切回书架', (WidgetTester tester) async {

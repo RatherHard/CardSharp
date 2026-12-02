@@ -68,7 +68,6 @@ abstract final class AppStringsCommunity {
   static const String communityMineEmptyOwn = '还没有发布过仓库';
   static const String communityMineEmptyStars = '还没有 Star 过仓库';
   static const String communityMineEmptySubtitle = '去社区广场逛逛，或把书架上的卡片集发布出去';
-  static const String communityMineBackToShelf = '返回书架';
   static const String communityMineMenuTooltip = '侧栏';
   static const String communityMineFailed = '我的社区加载失败';
   static const String communityMineRetry = '重试';
