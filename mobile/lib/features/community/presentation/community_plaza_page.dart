@@ -37,7 +37,6 @@ class _CommunityPlazaPageState extends ConsumerState<CommunityPlazaPage> {
     final AsyncValue<CommunityRepoListState> plazaAsync = ref.watch(
       communityPlazaControllerProvider,
     );
-    final String? userId = ref.watch(communityUserIdProvider);
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.tabCommunity), automaticallyImplyLeading: false),
       body: Column(
@@ -57,7 +56,7 @@ class _CommunityPlazaPageState extends ConsumerState<CommunityPlazaPage> {
               onRefresh: () => ref.read(communityPlazaControllerProvider.notifier).refresh(),
               child: switch (plazaAsync) {
                 AsyncData<CommunityRepoListState>(:final CommunityRepoListState value) =>
-                  _buildList(value, userId),
+                  _buildList(value),
                 AsyncError<CommunityRepoListState>() => CommunityErrorState(
                   key: const ValueKey<String>('community_error'),
                   retryKey: const ValueKey<String>('community_retry'),
@@ -72,7 +71,7 @@ class _CommunityPlazaPageState extends ConsumerState<CommunityPlazaPage> {
     );
   }
 
-  Widget _buildList(CommunityRepoListState state, String? userId) {
+  Widget _buildList(CommunityRepoListState state) {
     final List<CommunityRepo> repos = _filter(state.repos);
     if (repos.isEmpty) {
       return _keyword.isEmpty
@@ -81,7 +80,6 @@ class _CommunityPlazaPageState extends ConsumerState<CommunityPlazaPage> {
     }
     return _PlazaList(
       repos: repos,
-      userId: userId,
       hasMore: state.hasMore,
       loadingMore: state.loadingMore,
       onLoadMore: () => ref.read(communityPlazaControllerProvider.notifier).loadMore(),
@@ -179,7 +177,6 @@ class _PlazaSearchBar extends StatelessWidget {
 class _PlazaList extends StatelessWidget {
   const _PlazaList({
     required this.repos,
-    required this.userId,
     required this.hasMore,
     required this.loadingMore,
     required this.onLoadMore,
@@ -187,7 +184,6 @@ class _PlazaList extends StatelessWidget {
   });
 
   final List<CommunityRepo> repos;
-  final String? userId;
   final bool hasMore;
   final bool loadingMore;
   final VoidCallback onLoadMore;
@@ -215,7 +211,6 @@ class _PlazaList extends StatelessWidget {
           final CommunityRepo repo = repos[index];
           return CommunityPlazaRow(
             repo: repo,
-            isOwn: repo.isOwnedBy(userId),
             onTap: () => context.push<void>('/repo/${repo.id}'),
             onToggleStar: () => onToggleStar(repo),
           );

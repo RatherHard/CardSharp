@@ -57,11 +57,7 @@ class CommunityRepoRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      AppStringsCommunity.communityRepoStats(
-                        repo.starCount,
-                        repo.downloadCount,
-                        repo.forkCount,
-                      ),
+                      AppStringsCommunity.communityRepoStats(repo.starCount, repo.downloadCount),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),

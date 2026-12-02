@@ -8,24 +8,18 @@ import '../domain/community_repo_card.dart';
 import '../domain/community_repository.dart';
 import 'community_repo_list_state.dart';
 import 'use_cases/download_repo_use_case.dart';
-import 'use_cases/fork_repo_use_case.dart';
 import 'use_cases/publish_repo_use_case.dart';
 import 'use_cases/push_repo_use_case.dart';
 
 export 'community_repo_list_state.dart' show CommunityRepoListState, communityUserIdProvider;
 
-/// 社区四个用例；装配顺序与现有 `decks_controller.dart` 保持一致：
+/// 社区用例；装配顺序与现有 `decks_controller.dart` 保持一致：
 /// 先 watch 仓储端口，端口变化（换账号/测试覆盖）时用例随之重建。
 final Provider<DownloadRepoUseCase> downloadRepoUseCaseProvider = Provider<DownloadRepoUseCase>(
   (Ref ref) => DownloadRepoUseCase(
     ref.watch(communityRepositoryProvider),
     ref.watch(importDeckUseCaseProvider),
   ),
-);
-
-final Provider<ForkRepoUseCase> forkRepoUseCaseProvider = Provider<ForkRepoUseCase>(
-  (Ref ref) =>
-      ForkRepoUseCase(ref.watch(communityRepositoryProvider), ref.watch(importDeckUseCaseProvider)),
 );
 
 final Provider<PublishRepoUseCase> publishRepoUseCaseProvider = Provider<PublishRepoUseCase>(
@@ -76,6 +70,8 @@ class CommunityPlazaController extends AsyncNotifier<CommunityRepoListState> {
   }
 
   /// star 采用乐观更新：先改 UI，失败回滚（决策 §五 验收链路第 4 步）。
+  ///
+  /// 自己的仓库同样可以收藏（决策 D7 之后不再按作者区分）。
   Future<void> toggleStar(String repoId) async {
     final CommunityRepoListState? current = state.value;
     final String? userId = _viewerId;
@@ -87,7 +83,7 @@ class CommunityPlazaController extends AsyncNotifier<CommunityRepoListState> {
         break;
       }
     }
-    if (target == null || target.authorId == userId) return;
+    if (target == null) return;
     final bool starred = !target.starredByMe;
     final CommunityRepo optimistic = target.copyWith(
       starredByMe: starred,
@@ -115,19 +111,12 @@ communityPlazaControllerProvider =
       CommunityPlazaController.new,
     );
 
-/// 「我的社区」三段列表。
+/// 「我的社区」两段列表：我发布的仓库、我 Star 的仓库。
 final FutureProvider<List<CommunityRepo>> mineOwnReposProvider =
     FutureProvider<List<CommunityRepo>>((Ref ref) async {
       final String? userId = ref.watch(communityUserIdProvider);
       if (userId == null) return const <CommunityRepo>[];
       return ref.watch(communityRepositoryProvider).fetchOwnedRepos(userId, viewerId: userId);
-    });
-
-final FutureProvider<List<CommunityRepo>> mineForkReposProvider =
-    FutureProvider<List<CommunityRepo>>((Ref ref) async {
-      final String? userId = ref.watch(communityUserIdProvider);
-      if (userId == null) return const <CommunityRepo>[];
-      return ref.watch(communityRepositoryProvider).fetchForkedRepos(userId, viewerId: userId);
     });
 
 final FutureProvider<List<CommunityRepo>> mineStarReposProvider =
@@ -137,7 +126,7 @@ final FutureProvider<List<CommunityRepo>> mineStarReposProvider =
       return ref.watch(communityRepositoryProvider).fetchStarredRepos(userId);
     });
 
-/// 仓库详情 + 卡片快照 + 我的关系（是否 star、是否已下载）。
+/// 仓库详情 + 卡片快照 + 我的关系（是否 star、是否已添加到书架）。
 final communityRepoDetailProvider = FutureProvider.family<CommunityRepo, String>((
   Ref ref,
   String repoId,

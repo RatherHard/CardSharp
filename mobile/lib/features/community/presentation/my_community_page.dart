@@ -8,7 +8,7 @@ import '../domain/community_repo.dart';
 import 'widgets/community_repo_row.dart';
 import 'widgets/community_state_views.dart';
 
-/// 「我的社区」：我的仓库 / 我 Fork 的 / 我 Star 的 三段列表。
+/// 「我的社区」：我的仓库 / 我 Star 的 两段列表。
 ///
 /// 两处入口共用同一份内容：卡片页左滑（[MyCommunityBody] 内嵌，不建 Scaffold）
 /// 与侧栏「我的」（[MyCommunityPage] 独立路由）。
@@ -40,7 +40,7 @@ class MyCommunityBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Column(
         children: <Widget>[
           if (!asRoute) _EmbeddedHeader(onBackToShelf: onBackToShelf),
@@ -51,10 +51,6 @@ class MyCommunityBody extends ConsumerWidget {
                 Tab(
                   key: ValueKey<String>('mine_tab_repos'),
                   text: AppStringsCommunity.communityMineTabOwn,
-                ),
-                Tab(
-                  key: ValueKey<String>('mine_tab_forks'),
-                  text: AppStringsCommunity.communityMineTabForks,
                 ),
                 Tab(
                   key: ValueKey<String>('mine_tab_stars'),
@@ -69,10 +65,6 @@ class MyCommunityBody extends ConsumerWidget {
                 _RepoListTab(
                   provider: mineOwnReposProvider,
                   emptyTitle: AppStringsCommunity.communityMineEmptyOwn,
-                ),
-                _RepoListTab(
-                  provider: mineForkReposProvider,
-                  emptyTitle: AppStringsCommunity.communityMineEmptyForks,
                 ),
                 _RepoListTab(
                   provider: mineStarReposProvider,

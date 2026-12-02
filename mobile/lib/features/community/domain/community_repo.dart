@@ -1,8 +1,8 @@
 /// 社区广场里的一个仓库（对应共享库 `community_repos` 一行 + 关联计数）。
 ///
-/// 一个仓库 = 一个卡片集的快照（决策 D2）；「刷新计数」的 star / 下载 / fork
-/// 都不存在仓库行里，而是按 `community_links` / `forked_from_repo_id` 现算，
-/// 所以这里单独带三个只读计数字段，界面不用再查一次。
+/// 一个仓库 = 一个卡片集的快照（决策 D2）；「刷新计数」的 star / 下载
+/// 都不存在仓库行里，而是按 `community_links` 现算，所以这里单独带两个计数
+/// 字段，界面不用再查一次。
 class CommunityRepo {
   const CommunityRepo({
     required this.id,
@@ -16,11 +16,8 @@ class CommunityRepo {
     required this.createdAt,
     required this.updatedAt,
     this.sourceDeckId,
-    this.forkedFromRepoId,
-    this.forkedFromVersion,
     this.starCount = 0,
     this.downloadCount = 0,
-    this.forkCount = 0,
     this.starredByMe = false,
   });
 
@@ -49,22 +46,19 @@ class CommunityRepo {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// 发布来源的本地卡片集 id；下载/fork 后绑定，用于「推送更新」找回本地集。
+  /// 发布来源的本地卡片集 id；作者本人靠它判断「仓库内容已经在书架上」。
   final String? sourceDeckId;
-
-  /// fork 来源仓库 id；`null` 表示这是原创仓库。
-  final String? forkedFromRepoId;
-
-  final int? forkedFromVersion;
 
   final int starCount;
   final int downloadCount;
-  final int forkCount;
 
   /// 当前登录用户是否已 star 这个仓库（关系表里存在 kind=star 的行）。
   final bool starredByMe;
 
-  /// 是否是当前登录用户发布的仓库（广场里自己的仓库不对自己显示 star 按钮）。
+  /// 是否是当前登录用户发布的仓库。
+  ///
+  /// 只用于判断「看自己仓库时，内容本来就在书架上」这类事实，不再限制任何操作：
+  /// 自己的仓库同样可以收藏、可以添加到书架（决策 D7 之后统一口径）。
   bool isOwnedBy(String? userId) => userId != null && userId == authorId;
 
   /// 只用于 star 的乐观更新：先改计数与图标，失败时整体回滚。
@@ -80,11 +74,8 @@ class CommunityRepo {
     createdAt: createdAt,
     updatedAt: updatedAt,
     sourceDeckId: sourceDeckId,
-    forkedFromRepoId: forkedFromRepoId,
-    forkedFromVersion: forkedFromVersion,
     starCount: starCount ?? this.starCount,
     downloadCount: downloadCount,
-    forkCount: forkCount,
     starredByMe: starredByMe ?? this.starredByMe,
   );
 }

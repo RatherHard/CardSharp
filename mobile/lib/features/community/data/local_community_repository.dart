@@ -12,9 +12,8 @@ import 'community_database.dart';
 
 /// 基于 Drift 的社区仓储：读写跨账号共享库 `community_mock.db`。
 ///
-/// star / 下载 / fork 三个计数都在查询时现算（`community_links` 与
-/// `community_repos.forked_from_repo_id`），不在仓库行里冗余存，避免计数与关系表
-/// 两张皮。
+/// star / 下载两个计数都在查询时现算（`community_links`），不在仓库行里冗余存，
+/// 避免计数与关系表两张皮。
 class LocalCommunityRepository implements CommunityRepository {
   LocalCommunityRepository(this._db);
 
@@ -89,27 +88,9 @@ class LocalCommunityRepository implements CommunityRepository {
 
   @override
   Future<List<CommunityRepo>> fetchOwnedRepos(String authorId, {String? viewerId}) async {
-    return _fetchByAuthor(authorId, viewerId: viewerId, forksOnly: false);
-  }
-
-  @override
-  Future<List<CommunityRepo>> fetchForkedRepos(String authorId, {String? viewerId}) async {
-    return _fetchByAuthor(authorId, viewerId: viewerId, forksOnly: true);
-  }
-
-  Future<List<CommunityRepo>> _fetchByAuthor(
-    String authorId, {
-    String? viewerId,
-    required bool forksOnly,
-  }) async {
     final List<CommunityRepoRow> rows =
         await (_db.select(_db.communityRepos)
-              ..where(
-                (CommunityRepos t) =>
-                    t.authorId.equals(authorId) &
-                    t.deletedAt.isNull() &
-                    (forksOnly ? t.forkedFromRepoId.isNotNull() : t.forkedFromRepoId.isNull()),
-              )
+              ..where((CommunityRepos t) => t.authorId.equals(authorId) & t.deletedAt.isNull())
               ..orderBy(<OrderingTerm Function(CommunityRepos)>[
                 (CommunityRepos t) => OrderingTerm.desc(t.updatedAt),
               ]))
@@ -238,90 +219,12 @@ class LocalCommunityRepository implements CommunityRepository {
   }
 
   @override
-  Future<CommunityRepo> forkRepo(
-    String repoId, {
-    required String newAuthorId,
-    required String newAuthorName,
-  }) async {
-    final CommunityRepoRow origin = await _requireRepo(repoId);
-    if (origin.authorId == newAuthorId) {
-      throw const CommunityException(CommunityFailure.ownRepo);
-    }
-    final String forkedId = _newId('repo');
-    final List<CommunityRepoCardRow> originCards =
-        await (_db.select(_db.communityRepoCards)
-              ..where((CommunityRepoCards t) => t.repoId.equals(repoId))
-              ..orderBy(<OrderingTerm Function(CommunityRepoCards)>[
-                (CommunityRepoCards t) => OrderingTerm.asc(t.sortOrder),
-              ]))
-            .get();
-    final int now = DateTime.now().millisecondsSinceEpoch;
-    await _db.transaction(() async {
-      await _db
-          .into(_db.communityRepos)
-          .insert(
-            CommunityReposCompanion.insert(
-              id: forkedId,
-              authorId: newAuthorId,
-              authorName: newAuthorName,
-              title: origin.title,
-              description: origin.description,
-              color: Value<String>(origin.color),
-              cardType: Value<String>(origin.cardType),
-              config: Value<String>(origin.config),
-              cardCount: Value<int>(origin.cardCount),
-              version: const Value<int>(1),
-              forkedFromRepoId: Value<String>(repoId),
-              forkedFromVersion: Value<int>(origin.version),
-              createdAt: now,
-              updatedAt: now,
-            ),
-          );
-      await _db.batch((Batch batch) {
-        batch.insertAll(_db.communityRepoCards, <CommunityRepoCardsCompanion>[
-          for (int i = 0; i < originCards.length; i++)
-            CommunityRepoCardsCompanion.insert(
-              id: '$forkedId-card-$i',
-              repoId: forkedId,
-              sortOrder: i,
-              fields: originCards[i].fields,
-            ),
-        ]);
-      });
-    });
-    return fetchRepo(forkedId, viewerId: newAuthorId);
-  }
-
-  @override
-  Future<void> bindSourceDeck(String repoId, String sourceDeckId) async {
-    await (_db.update(_db.communityRepos)..where((CommunityRepos t) => t.id.equals(repoId))).write(
-      CommunityReposCompanion(sourceDeckId: Value<String>(sourceDeckId)),
-    );
-  }
-
-  @override
-  Future<void> deleteRepo(String repoId) async {
-    await _db.transaction(() async {
-      await (_db.delete(
-        _db.communityLinks,
-      )..where((CommunityLinks t) => t.repoId.equals(repoId))).go();
-      await (_db.delete(
-        _db.communityRepoCards,
-      )..where((CommunityRepoCards t) => t.repoId.equals(repoId))).go();
-      await (_db.delete(_db.communityRepos)..where((CommunityRepos t) => t.id.equals(repoId))).go();
-    });
-  }
-
-  @override
   Future<CommunityRepo> setStar(
     String repoId, {
     required String userId,
     required bool starred,
   }) async {
-    final CommunityRepoRow row = await _requireRepo(repoId);
-    if (row.authorId == userId) {
-      throw const CommunityException(CommunityFailure.ownRepo);
-    }
+    await _requireRepo(repoId);
     if (starred) {
       final bool exists = await _hasLink(repoId, userId, 'star');
       if (!exists) {
@@ -353,10 +256,7 @@ class LocalCommunityRepository implements CommunityRepository {
     required String userId,
     required String localDeckId,
   }) async {
-    final CommunityRepoRow row = await _requireRepo(repoId);
-    if (row.authorId == userId) {
-      throw const CommunityException(CommunityFailure.ownRepo);
-    }
+    await _requireRepo(repoId);
     final CommunityLinkRow? existing =
         await (_db.select(_db.communityLinks)
               ..where(
@@ -444,11 +344,8 @@ class LocalCommunityRepository implements CommunityRepository {
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
       sourceDeckId: row.sourceDeckId,
-      forkedFromRepoId: row.forkedFromRepoId,
-      forkedFromVersion: row.forkedFromVersion,
       starCount: await _countLinks(row.id, 'star'),
       downloadCount: await _countLinks(row.id, 'download'),
-      forkCount: await _countForks(row.id),
       starredByMe: viewerId != null && await _hasLink(row.id, viewerId, 'star'),
     );
   }
@@ -461,17 +358,6 @@ class LocalCommunityRepository implements CommunityRepository {
                   ..where(
                     _db.communityLinks.repoId.equals(repoId) & _db.communityLinks.kind.equals(kind),
                   ))
-                .getSingle())
-            .read(countExpr);
-    return count ?? 0;
-  }
-
-  Future<int> _countForks(String repoId) async {
-    final Expression<int> countExpr = _db.communityRepos.id.count();
-    final int? count =
-        (await (_db.selectOnly(_db.communityRepos)
-                  ..addColumns(<Expression<Object>>[countExpr])
-                  ..where(_db.communityRepos.forkedFromRepoId.equals(repoId)))
                 .getSingle())
             .read(countExpr);
     return count ?? 0;

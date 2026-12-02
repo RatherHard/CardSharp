@@ -388,7 +388,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
     } on CommunityException catch (error) {
       _showMessage(
         error.failure == CommunityFailure.notAuthor
-            ? AppStringsCommunity.communityOwnRepoHint
+            ? AppStringsCommunity.communityNotAuthor
             : AppStringsCommunity.communityPushFailed,
       );
     } on Object {

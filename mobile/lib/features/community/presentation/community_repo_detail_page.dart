@@ -1,18 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../../../core/di/repository_providers.dart';
 import '../../../core/l10n/app_strings.dart';
-import '../../cards/application/cards_controller.dart';
-import '../../cards/domain/card.dart';
-import '../../decks/application/deck_list_state.dart';
-import '../../decks/domain/deck_repository.dart';
 import '../../decks/application/decks_controller.dart';
 import '../../decks/domain/deck.dart';
+import '../../decks/domain/deck_repository.dart';
 import '../../decks/presentation/widgets/deck_cover.dart';
 import '../application/community_providers.dart';
-import '../application/use_cases/fork_repo_use_case.dart';
 import '../domain/community_repo.dart';
 import '../domain/community_repo_card.dart';
 import '../domain/community_repository.dart';
@@ -21,7 +16,9 @@ import 'widgets/community_state_views.dart';
 
 /// 社区仓库详情（顶层全屏路由 `/repo/:repoId`，不保留底部导航，决策 §四）。
 ///
-/// 详情页是 star / 下载 / Fork 的唯一操作入口，按钮统一走二次确认。
+/// 看自己的仓库和看别人的仓库完全一样：可以收藏、可以添加到书架；
+/// 唯一的状态差异是「这个仓库的内容已经在书架上」时按钮变成不可点的
+/// 「已添加到书架」（决策 D16）。
 class CommunityRepoDetailPage extends ConsumerWidget {
   const CommunityRepoDetailPage({required this.repoId, super.key});
 
@@ -58,12 +55,12 @@ class _RepoDetail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final String? userId = ref.watch(communityUserIdProvider);
-    final bool isOwn = repo.authorId == userId;
     final AsyncValue<CommunityViewerState> viewerAsync = ref.watch(
       communityViewerStateProvider(repo.id),
     );
     final CommunityViewerState viewer =
         viewerAsync.value ?? const CommunityViewerState(starred: false);
+    final bool onShelf = _isOnShelf(ref, viewer, userId);
     final AsyncValue<List<CommunityRepoCard>> cardsAsync = ref.watch(
       communityRepoCardsProvider(repo.id),
     );
@@ -73,7 +70,6 @@ class _RepoDetail extends ConsumerWidget {
         _Header(
           repo: repo,
           starred: viewer.starred,
-          isOwn: isOwn,
           onToggleStar: () => _toggleStar(context, ref, userId),
         ),
         const SizedBox(height: 16),
@@ -84,14 +80,7 @@ class _RepoDetail extends ConsumerWidget {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
-        _Actions(
-          repo: repo,
-          isOwn: isOwn,
-          downloadedDeckId: viewer.downloadedDeckId,
-          onDownload: () => _download(context, ref, userId),
-          onFork: () => _fork(context, ref, userId),
-          onPush: () => _push(context, ref, userId),
-        ),
+        _ShelfActionButton(onShelf: onShelf, onAdd: () => _download(context, ref, userId)),
         const SizedBox(height: 24),
         Row(
           children: <Widget>[
@@ -138,6 +127,26 @@ class _RepoDetail extends ConsumerWidget {
     );
   }
 
+  /// 仓库内容是否已经在书架上。
+  ///
+  /// 两种情况算「在」：
+  /// - 从社区添加过，且对应的本地卡片集还在（`downloadedDeckId` 指向的 deck 存在）；
+  /// - 是自己发布的仓库，且发布来源的本地卡片集还在（`sourceDeckId` 命中）。
+  ///
+  /// 本地卡片集被删掉后，按钮会重新可用，可以再添加一次。
+  bool _isOnShelf(WidgetRef ref, CommunityViewerState viewer, String? userId) {
+    final List<Deck> decks = ref.watch(decksControllerProvider).value?.decks ?? const <Deck>[];
+    if (decks.isEmpty) return false;
+    final String? downloadedDeckId = viewer.downloadedDeckId;
+    if (downloadedDeckId != null && decks.any((Deck deck) => deck.id == downloadedDeckId)) {
+      return true;
+    }
+    final String? sourceDeckId = repo.sourceDeckId;
+    return sourceDeckId != null &&
+        repo.isOwnedBy(userId) &&
+        decks.any((Deck deck) => deck.id == sourceDeckId);
+  }
+
   Future<void> _toggleStar(BuildContext context, WidgetRef ref, String? userId) async {
     if (userId == null) return;
     final CommunityRepository repository = ref.read(communityRepositoryProvider);
@@ -146,6 +155,7 @@ class _RepoDetail extends ConsumerWidget {
       ref.invalidate(communityRepoDetailProvider(repo.id));
       ref.invalidate(communityViewerStateProvider(repo.id));
       ref.invalidate(mineStarReposProvider);
+      ref.invalidate(mineOwnReposProvider);
       ref.invalidate(communityPlazaControllerProvider);
     } on Object {
       if (context.mounted) _showMessage(context, AppStringsCommunity.communityStarFailed);
@@ -159,8 +169,8 @@ class _RepoDetail extends ConsumerWidget {
     if (userId == null) return;
     final bool confirmed = await _confirm(
       context,
-      title: AppStringsCommunity.communityDownloadTitle,
-      message: AppStringsCommunity.communityDownloadConfirm(repo.title),
+      title: AppStringsCommunity.communityAddToShelfTitle,
+      message: AppStringsCommunity.communityAddToShelfConfirm(repo.title),
     );
     if (!confirmed) return;
     try {
@@ -168,106 +178,32 @@ class _RepoDetail extends ConsumerWidget {
       ref.invalidate(communityViewerStateProvider(repo.id));
       ref.invalidate(communityRepoDetailProvider(repo.id));
       ref.invalidate(communityPlazaControllerProvider);
+      ref.invalidate(mineOwnReposProvider);
+      ref.invalidate(mineStarReposProvider);
       ref.invalidate(decksControllerProvider);
-      if (context.mounted) _showMessage(context, AppStringsCommunity.communityDownloadSuccess);
+      if (context.mounted) {
+        _showMessage(context, AppStringsCommunity.communityAddToShelfSuccess);
+      }
     } on DeckException catch (error) {
       if (!context.mounted) return;
-      // 书架里已有同名卡片集（比如先下载过、又做了 fork）：给出可操作的提示。
+      // 书架里已有同名卡片集（比如先下载过、又改了名）：给出可操作的提示。
       _showMessage(
         context,
         error.failure == DeckFailure.duplicateTitle
-            ? AppStringsCommunity.communityDownloadDuplicateTitle
-            : AppStringsCommunity.communityDownloadFailed,
+            ? AppStringsCommunity.communityAddToShelfDuplicateTitle
+            : AppStringsCommunity.communityAddToShelfFailed,
       );
     } on Object {
-      if (context.mounted) _showMessage(context, AppStringsCommunity.communityDownloadFailed);
+      if (context.mounted) _showMessage(context, AppStringsCommunity.communityAddToShelfFailed);
     }
-  }
-
-  Future<void> _fork(BuildContext context, WidgetRef ref, String? userId) async {
-    if (userId == null) return;
-    final bool confirmed = await _confirm(
-      context,
-      title: AppStringsCommunity.communityForkTitle,
-      message: AppStringsCommunity.communityForkConfirm(repo.title),
-    );
-    if (!confirmed) return;
-    try {
-      final ForkRepoResult result = await ref.read(forkRepoUseCaseProvider)(
-        repoId: repo.id,
-        userId: userId,
-        localTitle: AppStringsCommunity.communityForkDeckTitle(repo.title),
-      );
-      ref.invalidate(mineForkReposProvider);
-      ref.invalidate(mineOwnReposProvider);
-      ref.invalidate(communityPlazaControllerProvider);
-      ref.invalidate(decksControllerProvider);
-      if (context.mounted) {
-        _showMessage(context, AppStringsCommunity.communityForkSuccess);
-        await context.push<void>('/repo/${result.repo.id}');
-      }
-    } on Object {
-      if (context.mounted) _showMessage(context, AppStringsCommunity.communityForkFailed);
-    }
-  }
-
-  Future<void> _push(BuildContext context, WidgetRef ref, String? userId) async {
-    if (userId == null) return;
-    final Deck? deck = await _localDeck(ref);
-    if (deck == null) {
-      if (context.mounted) _showMessage(context, AppStringsCommunity.communityOwnRepoHint);
-      return;
-    }
-    // 详情页是独立路由，卡片列表没被预加载过，必须先取再推，否则会把仓库推成空集。
-    final List<Card> cards = await ref.read(cardsForDeckProvider(deck.id).future);
-    if (!context.mounted) return;
-    final bool confirmed = await _confirm(
-      context,
-      title: AppStringsCommunity.communityPushTitle,
-      message: AppStringsCommunity.communityPushConfirm(repo.title),
-    );
-    if (!confirmed) return;
-    try {
-      await ref.read(pushRepoUseCaseProvider)(
-        repoId: repo.id,
-        authorId: userId,
-        deck: deck,
-        cards: cards,
-      );
-      ref.invalidate(communityRepoDetailProvider(repo.id));
-      ref.invalidate(communityRepoCardsProvider(repo.id));
-      ref.invalidate(communityPlazaControllerProvider);
-      ref.invalidate(mineOwnReposProvider);
-      ref.invalidate(publishedRepoForDeckProvider(deck.id));
-      if (context.mounted) _showMessage(context, AppStringsCommunity.communityPushSuccess);
-    } on Object {
-      if (context.mounted) _showMessage(context, AppStringsCommunity.communityPushFailed);
-    }
-  }
-
-  /// 当前用户名下、与这个仓库绑定的本地卡片集（等书架加载完成再找）。
-  Future<Deck?> _localDeck(WidgetRef ref) async {
-    final String? sourceDeckId = repo.sourceDeckId;
-    if (sourceDeckId == null) return null;
-    final DeckListState state = await ref.read(decksControllerProvider.future);
-    for (final Deck deck in state.decks) {
-      if (deck.id == sourceDeckId) return deck;
-    }
-    return null;
   }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.repo,
-    required this.starred,
-    required this.isOwn,
-    required this.onToggleStar,
-  });
+  const _Header({required this.repo, required this.starred, required this.onToggleStar});
 
   final CommunityRepo repo;
   final bool starred;
-  final bool isOwn;
   final VoidCallback onToggleStar;
 
   @override
@@ -304,11 +240,7 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                AppStringsCommunity.communityRepoStats(
-                  repo.starCount,
-                  repo.downloadCount,
-                  repo.forkCount,
-                ),
+                AppStringsCommunity.communityRepoStats(repo.starCount, repo.downloadCount),
                 style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 6),
@@ -316,7 +248,7 @@ class _Header extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.tonalIcon(
                   key: const ValueKey<String>('community_star_button'),
-                  onPressed: isOwn ? null : onToggleStar,
+                  onPressed: onToggleStar,
                   icon: Icon(starred ? Icons.star_rounded : Icons.star_border_rounded, size: 18),
                   label: Text(
                     starred
@@ -333,61 +265,23 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _Actions extends StatelessWidget {
-  const _Actions({
-    required this.repo,
-    required this.isOwn,
-    required this.downloadedDeckId,
-    required this.onDownload,
-    required this.onFork,
-    required this.onPush,
-  });
+/// 详情页唯一的动作：添加到书架 / 已添加到书架。
+class _ShelfActionButton extends StatelessWidget {
+  const _ShelfActionButton({required this.onShelf, required this.onAdd});
 
-  final CommunityRepo repo;
-  final bool isOwn;
-  final String? downloadedDeckId;
-  final VoidCallback onDownload;
-  final VoidCallback onFork;
-  final VoidCallback onPush;
+  final bool onShelf;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
-    if (isOwn) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          FilledButton.tonal(
-            key: const ValueKey<String>('community_push_button'),
-            onPressed: onPush,
-            child: const Text(AppStringsCommunity.communityPushAction),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            AppStringsCommunity.communityOwnRepoHint,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-        ],
-      );
-    }
-    return Row(
-      children: <Widget>[
-        FilledButton(
-          key: const ValueKey<String>('community_download_button'),
-          onPressed: downloadedDeckId == null ? onDownload : null,
-          child: Text(
-            downloadedDeckId == null
-                ? AppStringsCommunity.communityDetailDownload
-                : AppStringsCommunity.communityDetailDownloaded,
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton(
-          key: const ValueKey<String>('community_fork_button'),
-          onPressed: onFork,
-          child: const Text(AppStringsCommunity.communityDetailFork),
-        ),
-      ],
+    return FilledButton(
+      key: const ValueKey<String>('community_download_button'),
+      onPressed: onShelf ? null : onAdd,
+      child: Text(
+        onShelf
+            ? AppStringsCommunity.communityDetailAddedToShelf
+            : AppStringsCommunity.communityDetailAddToShelf,
+      ),
     );
   }
 }

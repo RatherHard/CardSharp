@@ -6,19 +6,18 @@ import '../../domain/community_repo.dart';
 /// 社区广场列表里的一条仓库。
 ///
 /// 展示顺序按「先认人、再认内容」：大标题是仓库名，副标题是 README 简介，
-/// 最后一行是作者与卡片数；卡片内容进详情页才看。收藏按钮固定在行尾，
-/// 自己的仓库置灰（不能收藏自己的仓库）。
+/// 最后两行是作者/卡片数与社交计数；卡片内容进详情页才看。
+///
+/// 看自己的仓库和看别人的仓库一样：自己也可以收藏自己的仓库（决策 D16）。
 class CommunityPlazaRow extends StatelessWidget {
   const CommunityPlazaRow({
     required this.repo,
-    required this.isOwn,
     required this.onTap,
     required this.onToggleStar,
     super.key,
   });
 
   final CommunityRepo repo;
-  final bool isOwn;
   final VoidCallback onTap;
   final VoidCallback onToggleStar;
 
@@ -73,11 +72,7 @@ class CommunityPlazaRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      AppStringsCommunity.communityRepoStats(
-                        repo.starCount,
-                        repo.downloadCount,
-                        repo.forkCount,
-                      ),
+                      AppStringsCommunity.communityRepoStats(repo.starCount, repo.downloadCount),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -86,44 +81,19 @@ class CommunityPlazaRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              _StarButton(
+              IconButton(
                 key: ValueKey<String>('community_star_button_${repo.id}'),
-                repo: repo,
-                isOwn: isOwn,
+                visualDensity: VisualDensity.compact,
                 onPressed: onToggleStar,
+                icon: Icon(
+                  repo.starredByMe ? Icons.star_rounded : Icons.star_border_rounded,
+                  size: 22,
+                  color: repo.starredByMe ? const Color(0xFFF59E0B) : scheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// 行尾的收藏按钮；自己的仓库置灰（不能收藏自己的仓库）。
-class _StarButton extends StatelessWidget {
-  const _StarButton({required this.repo, required this.isOwn, required this.onPressed, super.key});
-
-  final CommunityRepo repo;
-  final bool isOwn;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    return IconButton(
-      visualDensity: VisualDensity.compact,
-      tooltip: isOwn ? AppStringsCommunity.communityOwnRepoHint : null,
-      onPressed: isOwn ? null : onPressed,
-      icon: Icon(
-        repo.starredByMe ? Icons.star_rounded : Icons.star_border_rounded,
-        size: 22,
-        color: repo.starredByMe
-            ? const Color(0xFFF59E0B)
-            : isOwn
-            ? scheme.outline
-            : scheme.onSurfaceVariant,
       ),
     );
   }
