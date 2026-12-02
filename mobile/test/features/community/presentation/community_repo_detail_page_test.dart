@@ -183,6 +183,27 @@ void main() {
     expect(find.text(AppStringsCommunity.communityDetailAddedToShelf), findsWidgets);
   });
 
+  testWidgets('自己的仓库显示上传状态；源卡片集不在书架时提示已删除', (WidgetTester tester) async {
+    // 本地卡片集已被删除（书架里没有 local-deck-1）。
+    final FakeCommunityRepository missingLocal = FakeCommunityRepository(
+      repos: <CommunityRepo>[_repo(authorId: 'test')],
+    );
+    await _pumpDetail(tester, missingLocal);
+    expect(find.byKey(const ValueKey<String>('repo_detail_status')), findsOneWidget);
+    expect(find.text(AppStringsCommunity.communityStatusLocalDeckMissing), findsOneWidget);
+
+    // 源卡片集还在书架：显示已上传版本号。
+    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final Deck deck = await LocalDeckRepository(db).createDeck(title: 'N2 核心词汇 · 环境篇');
+    final FakeCommunityRepository withLocal = FakeCommunityRepository(
+      repos: <CommunityRepo>[_repo(authorId: 'test', sourceDeckId: deck.id)],
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pumpDetail(tester, withLocal, database: db);
+    expect(find.text(AppStringsCommunity.communityStatusPublished(1)), findsOneWidget);
+  });
+
   testWidgets('空仓库显示空卡片提示', (WidgetTester tester) async {
     final FakeCommunityRepository repository = FakeCommunityRepository(
       repos: <CommunityRepo>[_repo(cardCount: 0)],

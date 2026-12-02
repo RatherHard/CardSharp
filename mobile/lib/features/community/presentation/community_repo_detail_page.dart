@@ -80,6 +80,11 @@ class _RepoDetail extends ConsumerWidget {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
+        // 自己的仓库显示上传状态（与「我的仓库」列表同口径，D25）。
+        if (repo.isOwnedBy(userId)) ...<Widget>[
+          _RepoStatus(text: _statusText(ref)),
+          const SizedBox(height: 16),
+        ],
         _ShelfActionButton(onShelf: onShelf, onAdd: () => _download(context, ref, userId)),
         const SizedBox(height: 24),
         Row(
@@ -125,6 +130,22 @@ class _RepoDetail extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// 自己发布的仓库的上传状态（D25）：
+  /// - 源卡片集还在书架 → 「已上传到社区 · vN」；
+  /// - 源卡片集已被删除 → 「本地卡片集已删除」。
+  ///
+  /// `sourceDeckId` 为空或书架还没加载完时，先按「已上传」显示，避免闪提示。
+  String _statusText(WidgetRef ref) {
+    final String? sourceDeckId = repo.sourceDeckId;
+    final List<Deck>? decks = ref.watch(decksControllerProvider).value?.decks;
+    if (sourceDeckId != null &&
+        decks != null &&
+        !decks.any((Deck deck) => deck.id == sourceDeckId)) {
+      return AppStringsCommunity.communityStatusLocalDeckMissing;
+    }
+    return AppStringsCommunity.communityStatusPublished(repo.version);
   }
 
   /// 仓库内容是否已经在书架上。
@@ -260,6 +281,26 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// 仓库上传状态行（只在自己的仓库上显示）。
+class _RepoStatus extends StatelessWidget {
+  const _RepoStatus({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Row(
+      key: const ValueKey<String>('repo_detail_status'),
+      children: <Widget>[
+        Icon(Icons.cloud_done_outlined, size: 16, color: scheme.primary),
+        const SizedBox(width: 6),
+        Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.primary)),
       ],
     );
   }
