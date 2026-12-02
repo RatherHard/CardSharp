@@ -254,11 +254,13 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       // 图片导入入口放在「多选」旁边。本期只导入封面：后端 `decks` 契约里没有封面图
       // 字段，图片先由 `FileDeckCoverService` 存在本机；接入后端时换成服务端上传即可，
       // 这一层只依赖 `DeckCoverService` 端口，页面不用改。
-      TextButton(
-        key: const ValueKey<String>('deck_cover_import'),
-        onPressed: () => _pickCoverImage(deck),
-        child: const Text(AppStrings.deckCoverImportAction),
-      ),
+      // 从社区下载的卡片集内容/外观固定为社区快照，不提供本地导入封面。
+      if (!communityState.isDownloaded)
+        TextButton(
+          key: const ValueKey<String>('deck_cover_import'),
+          onPressed: () => _pickCoverImage(deck),
+          child: const Text(AppStrings.deckCoverImportAction),
+        ),
       TextButton(
         key: const ValueKey<String>('multi_select_enter'),
         onPressed: cards.isEmpty

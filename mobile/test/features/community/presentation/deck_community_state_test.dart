@@ -79,6 +79,8 @@ void main() {
       communityButton(tester).icon,
       isA<Icon>().having((Icon i) => i.icon, 'icon', Icons.public),
     );
+    // 本地卡片集可以换封面（未从社区下载）。
+    expect(find.byKey(const ValueKey<String>('deck_cover_import')), findsOneWidget);
   });
 
   testWidgets('已上传：状态行显示版本号，按钮是推送更新', (WidgetTester tester) async {
@@ -92,6 +94,8 @@ void main() {
       communityButton(tester).icon,
       isA<Icon>().having((Icon i) => i.icon, 'icon', Icons.cloud_upload_outlined),
     );
+    // 自己的仓库内容还会变，可以换封面。
+    expect(find.byKey(const ValueKey<String>('deck_cover_import')), findsOneWidget);
   });
 
   testWidgets('下载自他人：显示来源与作者，按钮禁用并提示只能 PR', (WidgetTester tester) async {
@@ -110,6 +114,8 @@ void main() {
       communityButton(tester).icon,
       isA<Icon>().having((Icon i) => i.icon, 'icon', Icons.cloud_off_outlined),
     );
+    // 从社区下载的卡片集内容固定，不提供本地导入封面。
+    expect(find.byKey(const ValueKey<String>('deck_cover_import')), findsNothing);
   });
 
   testWidgets('下载自自己的仓库：仍可推送更新', (WidgetTester tester) async {
@@ -124,5 +130,7 @@ void main() {
       communityButton(tester).icon,
       isA<Icon>().having((Icon i) => i.icon, 'icon', Icons.cloud_upload_outlined),
     );
+    // 自己的仓库可以在本地改内容后推送，但仍不允许换封面。
+    expect(find.byKey(const ValueKey<String>('deck_cover_import')), findsNothing);
   });
 }
