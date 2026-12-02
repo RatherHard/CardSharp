@@ -8,32 +8,21 @@ import '../domain/community_repo.dart';
 import 'widgets/community_repo_row.dart';
 import 'widgets/community_state_views.dart';
 
-/// 「我的社区」：我的仓库 / 我 Star 的 两段列表。
-///
-/// 两处入口共用同一份内容：卡片页左滑（[MyCommunityBody] 内嵌，不建 Scaffold）
-/// 与侧栏「我的」（[MyCommunityPage] 独立路由）。
+/// 「我的社区」：我的仓库 / 我 Star 的 两段列表（侧栏入口，`/mine`）。
 class MyCommunityPage extends StatelessWidget {
-  const MyCommunityPage({super.key, this.asRoute = true});
-
-  final bool asRoute;
+  const MyCommunityPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (asRoute) {
-      return Scaffold(
-        appBar: AppBar(title: const Text(AppStringsCommunity.communityMineTitle)),
-        body: const MyCommunityBody(asRoute: true),
-      );
-    }
-    return const MyCommunityBody(asRoute: false);
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStringsCommunity.communityMineTitle)),
+      body: const _MyCommunityBody(),
+    );
   }
 }
 
-/// 「我的社区」内容主体；[asRoute] 为 false 时带「标题 + 侧栏」头，用于左滑页。
-class MyCommunityBody extends ConsumerWidget {
-  const MyCommunityBody({super.key, this.asRoute = false});
-
-  final bool asRoute;
+class _MyCommunityBody extends ConsumerWidget {
+  const _MyCommunityBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +31,6 @@ class MyCommunityBody extends ConsumerWidget {
       length: 2,
       child: Column(
         children: <Widget>[
-          if (!asRoute) const _EmbeddedHeader(),
           Material(
             color: theme.colorScheme.surface,
             child: const TabBar(
@@ -71,31 +59,6 @@ class MyCommunityBody extends ConsumerWidget {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmbeddedHeader extends StatelessWidget {
-  const _EmbeddedHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(AppStringsCommunity.communityMineTitle, style: theme.textTheme.titleMedium),
-          ),
-          IconButton(
-            key: const ValueKey<String>('mine_drawer_button'),
-            tooltip: AppStringsCommunity.communityMineMenuTooltip,
-            onPressed: () => Scaffold.of(context).openDrawer(),
-            icon: const Icon(Icons.menu),
           ),
         ],
       ),

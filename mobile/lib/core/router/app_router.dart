@@ -10,7 +10,7 @@ import '../../features/community/presentation/community_plaza_page.dart';
 import '../../features/community/presentation/community_repo_detail_page.dart';
 import '../../features/community/presentation/my_community_page.dart';
 import '../../features/decks/presentation/deck_detail_page.dart';
-import '../../features/decks/presentation/shelf_page.dart';
+import '../../features/decks/presentation/decks_home_view.dart';
 import '../../features/review/presentation/review_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/presentation/home_shell.dart';
@@ -64,7 +64,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
               GoRoute(
                 path: '/',
                 name: 'home',
-                builder: (_, _) => const ShelfPage(),
+                builder: (_, _) => const DecksHomeView(),
                 routes: <RouteBase>[
                   GoRoute(
                     path: 'deck/:id',

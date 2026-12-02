@@ -34,7 +34,7 @@ Future<void> _pumpMine(WidgetTester tester, FakeCommunityRepository repository) 
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(home: Scaffold(body: MyCommunityBody(asRoute: true))),
+      child: const MaterialApp(home: MyCommunityPage()),
     ),
   );
   await tester.pumpAndSettle();

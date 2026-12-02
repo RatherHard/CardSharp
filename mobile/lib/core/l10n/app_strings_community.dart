@@ -72,6 +72,16 @@ abstract final class AppStringsCommunity {
   static const String communityMineFailed = '我的社区加载失败';
   static const String communityMineRetry = '重试';
 
+  // ---------------------------------------------------------------- 卡片页分页
+  static const String communityPagerShelf = '书架';
+  static const String communityPagerFavorites = '收藏';
+
+  // ---------------------------------------------------------------- 收藏（我 Star 的仓库）
+  static const String communityFavoritesTitle = '收藏';
+  static const String communityFavoritesEmptyTitle = '还没有收藏过仓库';
+  static const String communityFavoritesEmptySubtitle = '在社区广场点星标，收藏的仓库会出现在这里';
+  static const String communityFavoritesFailed = '收藏加载失败';
+
   // ---------------------------------------------------------------- 广场搜索
   static const String communitySearchHint = '搜索仓库、简介或作者';
   static const String communitySearchEmptyTitle = '没有找到匹配的仓库';
