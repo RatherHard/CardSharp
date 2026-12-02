@@ -93,14 +93,9 @@ flutter build apk --debug        # 涉及界面/插件时
 
 ## 提交前自检
 
-- [ ] 门禁四条全绿，生成代码已提交
-- [ ] 新增行为有能真正失败的测试
+- [ ] 门禁四条全绿：`dart format --set-exit-if-changed lib test` / `flutter analyze --fatal-infos` / `flutter test --coverage`（CI 查 ≥60%）/ `flutter build apk --debug`
+- [ ] 新增行为有能真正失败的测试；生成代码已提交（CI 比对 `git status --porcelain lib`）
 - [ ] 无调试残留、无硬编码密钥、分层未破坏
 - [ ] 涉及架构/API 的文档已同步，提交信息符合规范、改动按功能拆开
-
-| 规则 | 由什么拦住 |
-| --- | --- |
-| 界面可见改动必须附真机截图 | 交差格式强制写截图路径（机器判不了布局与可见性，交给人看） |
-| 单文件不超过 20 KB | `.githooks/pre-commit` 拦截（`git config core.hooksPath .githooks` 后生效） |
-| 生成代码必须最新且已提交 | CI 比对 `git status --porcelain lib` |
-| 格式/静态检查/测试 | CI：`dart format --set-exit-if-changed` + `flutter analyze --fatal-infos` + `flutter test --coverage`（≥60%） |
+- [ ] 界面可见改动已附真机截图路径（布局与可见性机器判不了）
+- [ ] 单文件 < 20 KB：`.githooks/pre-commit` 会拦新增/跨线文件；被拒不绕过，按功能拆

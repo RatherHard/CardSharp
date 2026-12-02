@@ -1879,6 +1879,8 @@ volumes:
 | v3.0 | 插件市场、自定义 Agent、开放 API |
 | 未排期 | 桌面端 / Web 制卡台（见需求文档 §8） |
 
+> **2026-12 更新**：卡片社区已提前实现（社区广场 / 仓库详情 / 添加到书架 / 我的仓库），实现口径见 [decisions-community.md](decisions-community.md)、落地记录见 [decisions-community-milestones.md](decisions-community-milestones.md)；本表 v2.0 行中「卡片社区」一项视为已完成，后续接后端时替换 `HttpCommunityRepository` 即可。
+
 ---
 
 ## 附录 A：关键常量

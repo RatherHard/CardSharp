@@ -1,4 +1,4 @@
-# 社区功能落地记录（M1–M10）
+# 社区功能落地记录（M1–M12）
 
 > 决策与共享库 schema 见 [decisions-community.md](decisions-community.md)；本文件只记各里程碑的落地细节、测试与实机验证。
 
@@ -101,6 +101,13 @@
 - 测试：`test/features/community/presentation/my_repos_page_test.dart` 增断言（状态行文案、`repo_status_repo-own` Key、「本地卡片集已删除」用例），并补 deck/card 仓储 override；全量 **283 例**通过，format / analyze 干净。
 - 实机（emulator-5554）：侧栏 → 我的仓库，两条仓库都显示 `已上传到社区 · v1`（截图 `14-my-repos-with-status.png`）。
 - 随后维护者要求「点开仓库后的页面也要同步」：`cardsharp/mobile/lib/features/community/presentation/community_repo_detail_page.dart` 对自己的仓库在简介下方加同样的状态行（Key `repo_detail_status`）——`已上传到社区 · vN`，源卡片集已删时显示 `本地卡片集已删除`；他人仓库不显示（作者/版本已在头部与卡片列表旁）。测试 `community_repo_detail_page_test.dart` 增 1 例（7 例），实机截 `15-repo-detail-status.png`。
+
+### M13 tidy：状态规则与列表骨架收口（已完成，2026-12-02）
+
+- 状态文案计算收成唯一出处 `cardsharp/mobile/lib/features/community/presentation/widgets/community_repo_status.dart` 的 `communityRepoStatusText`（原来 `my_repos_page.dart` 与 `community_repo_detail_page.dart` 各一份）；状态行 UI 收成 `CommunityRepoStatusLine`。
+- 「收藏」页与「我的仓库」页的加载/错误/空态/列表骨架收成 `widgets/community_repo_list.dart` 的 `CommunityRepoListShell`，两页只传数据源、行与 Key。
+- 删除未被引用的文案 `communityDetailNotFound`、`communityMineRetry`；修过期注释（广场「Fork」字样、路由「社区占位 Tab」）。
+- 门禁：284 例全过，format / analyze 干净。
 
 ### 待做
 
