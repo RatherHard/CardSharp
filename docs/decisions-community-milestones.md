@@ -86,6 +86,13 @@
 - 测试：`test/features/community/data/local_community_repository_test.dart` +5 例（未推送 / 已发布 / 他人下载 / 自己下载 / 两个同名同内容不同作者 → 两条仓库）；新增 `test/features/community/presentation/deck_community_state_test.dart` 4 例；全量 **282 例**通过，format / analyze 干净。
 - 实机验证（emulator-5554）：test 发布「五十音」→ 状态行「已上传到社区 · v1」、按钮变推送；切 community-test1 从广场「添加到书架」→ 书架副本详情显示「来自社区」「来源：五十音 · 清音入门 · @test」，社区按钮禁用并提示只能提交 PR；新建的 LocalOnlyDeck 显示「本地未推送」。（截图目录 `cardsharp-artifacts/evidence/2026-12-02-community-identity/`：02/03/07/10）
 
+### M11 下载副本固定、去掉「导入封面」（已完成，2026-12-02）
+
+- `cardsharp/mobile/lib/features/decks/presentation/deck_detail_page.dart` 的 AppBar 动作里，「导入封面」改为只在非社区下载时显示（`if (!communityState.isDownloaded)`）；从社区下载的副本（他人或自己的仓库副本）不再能本地换封面。
+- 本地卡片集（未推送 / 已上传）仍保留「导入封面」；自己的仓库内容变化后照常走「推送更新」（D24）。
+- 测试：`test/features/community/presentation/deck_community_state_test.dart` 4 例各补断言（本地未推送、已上传有「导入封面」；他人下载、自己下载的副本没有）；全量 **282 例**通过，format / analyze 干净。
+- 实机（emulator-5554）：community-test1 点开从 test 下载的「五十音」→ 动作区只有禁用的云图标 + 「多选」，没有「导入封面」；点开自己的「环境篇」（已上传 v1）→ 仍有「导入封面」与「推送更新」。（截图 `11-shelf-after-cover-fix.png`、`12-downloaded-no-cover-import.png`、`13-own-published-has-cover-import.png`）
+
 ### 待做
 
 PR（D5 暂缓）；fork（D16 明确不做）；搜索正式实现；社区仓库下架 / 编辑简介；接后端时用 `HttpCommunityRepository` 替换 `LocalCommunityRepository`，页面与 provider 不动。
