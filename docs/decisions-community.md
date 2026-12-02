@@ -1,6 +1,6 @@
 # 社区功能决策记录（2026-12-01）
 
-> 状态：已落地。已定 21 条（D4/D9/D10 已被 D16/D20 废止），共享库 schema 已由维护者批准（「都同意，开工吧」）；M1–M6（多账号/分库/种子 → 共享库+广场 → 详情+star/下载 → 发布/推送 → 我的社区+双页+广场搜索栏 → 删除 fork、统一「添加到书架」）代码与实机验证均已完成，PR 与正式搜索仍待做。
+> 状态：已落地。已定 22 条（D4/D9/D10/D11 已被 D16/D20/D22 废止或改写），共享库 schema 已由维护者批准（「都同意，开工吧」）；M1–M9（多账号/分库/种子 → 共享库+广场 → 详情+star/下载 → 发布/推送 → 我的社区+双页+广场搜索栏 → 删除 fork、统一「添加到书架」 → 删卡片页我的社区、广场改名 → 书架↔收藏双页 → 我的仓库）代码与实机验证均已完成，PR 与正式搜索仍待做。
 > 背景：`docs/02` / `docs/03` 把社区划在 MVP 外（V2）；本轮由维护者决定提前落地。
 > 范围：只做社区功能；后端另开一轮，本轮用「本地模拟后端」把界面与交互跑通。
 
@@ -18,7 +18,7 @@
 | D8 | README 展示=卡片集简介；分支、提交历史都不做 | 维护者指定 |
 | D9 | 浏览他人内容、star / 下载动作在「社区」Tab（广场）内完成（D16 起无 fork） | 维护者指定 |
 | D10 | ~~看自己的仓库、star 的，都在「卡片」内完成（卡片页左滑进「我的社区」）~~ **已由 D20 废止**：改回只走侧栏「我的社区」 | 维护者指定，后被 D20 取代 |
-| D11 | ~~「我的社区」页入口两处：卡片页左滑、侧栏「我的」~~ → **D20 起入口只剩侧栏「我的社区」** | 维护者要求侧栏加入口；D20 删掉卡片页左滑 |
+| D11 | ~~「我的社区」页入口两处：卡片页左滑、侧栏「我的」~~ → **D20 起入口只剩侧栏；D22 起改名「我的仓库」** | 维护者要求侧栏加入口；D20 删掉卡片页左滑 |
 | D12 | 搜索本轮只做广场顶部搜索栏（对已加载仓库做本地过滤），不接后端搜索（原悬浮球方案已废弃） | 维护者：搜索以后由 agent 代劳 |
 | D13 | 三个账号用户名 `community-test1` / `community-test2` / `test`，密码统一 `123456`；登录页列出但不自动填充 | 维护者同意 |
 | D14 | 社区广场预置两条空仓库做种子（作者为两个测试账号）；每个账号本地各预置一个空卡片集占位 | 维护者：预置 |
@@ -29,6 +29,7 @@
 | D19 | 判断「在书架上」= 该仓库的下载记录指向的本地卡片集仍存在；作者本人仓库也可用 source_deck_id 对应的本地卡片集判断 | 让作者看到自己的内容在书架时状态一致 |
 | D20 | 删除卡片页的「我的社区」（书架 ↔ 我的社区 双页取消，/ 直接是书架），「我的社区」只留侧栏入口；底部第三个 Tab 与广场标题改名为「社区广场」 | 维护者 2026-12-02：直接删除卡片页面的我的社区，只留侧边栏的 |
 | D21 | 卡片页恢复双页滑动，但两页是「书架 ↔ 收藏」：第 2 页收藏 = 我在社区广场 Star 过的仓库（只读列表，点进仓库详情），不是「我的社区」；「我的社区」仍只走侧栏 | 维护者 2026-12-02：将卡片页面分为「书架」和「收藏」两个部分，通过滑动切换 |
+| D22 | 侧栏「我的社区」改名「我的仓库」（`/mine`），页面只展示我发布的仓库；「我 Star 的」段删除（收藏已在卡片页第 2 页） | 维护者 2026-12-02：“我的社区”改为“我的仓库”，里面只展示我的仓库 |
 
 ## 二、共享库 schema（已批准）
 
@@ -93,7 +94,7 @@
 1. `community-test1` 登录 → 打开占位卡片集 → 加内容/改信息 → 发布为公开仓库。
 2. 切到「社区」Tab（广场）→ 看到两个测试账号的仓库 → 点进详情 → star。
 3. 「添加到书架」→ 书架出现同名卡片集，详情页按钮变「已添加到书架」（再点无效）。
-4. 卡片页左滑进「我的社区」→「我的仓库」看到自己发布的仓库，「我 Star 的」看到收藏过的仓库。
+4. 卡片页第 2 页「收藏」看 Star 过的仓库；侧栏「我的仓库」只看自己发布的仓库。
 5. 反向验收：未发布卡片集在社区不可见；非作者推送被拒；自己的仓库也能收藏、也能添加到书架（不再有「对自己」的特殊限制）。
 
 全程逐屏截图，按 AGENTS.md 交差四件套收尾。
@@ -162,6 +163,14 @@
 - 文案：`app_strings_community.dart` 新增 `communityPagerShelf/communityPagerFavorites/communityFavoritesTitle/communityFavoritesEmptyTitle/communityFavoritesEmptySubtitle/communityFavoritesFailed`。
 - 测试：`test/features/decks/presentation/decks_home_view_test.dart` 4 例 + `test/features/community/presentation/favorite_repos_page_test.dart` 2 例；全量 **273 例**通过。
 - 实机验证（emulator-5554）：书架页底部出现「书架 / 收藏」页码点；左滑到收藏页，列出当前账号 Star 过的 3 个仓库，点页码点可切回。（截图 `cardsharp-artifacts/evidence/2026-12-02-community-nofork/18-shelf-with-pager.png`、`19-favorites-page.png`）
+
+### M9 侧栏「我的社区」改名「我的仓库」（已完成，2026-12-02）
+
+- 页面：新增 `cardsharp/mobile/lib/features/community/presentation/my_repos_page.dart`（`MyReposPage`，AppBar 标题「我的仓库」，读 `mineOwnReposProvider`；列表 Key `my_repos_list`、刷新 `my_repos_refresh`、空态 `my_repos_empty`、错误 `my_repos_error` / `my_repos_retry`，点行进 `/repo/:repoId`），删除 `my_community_page.dart` 与其测试。
+- 入口：`cardsharp/mobile/lib/features/shell/presentation/app_drawer.dart` 条目改 `drawer_my_repos_button` / `AppStrings.drawerMyRepos`；`app_strings.dart` 的 `drawerMyCommunity` 改为 `drawerMyRepos = '我的仓库'`；`app_router.dart` 的 `/mine` builder 改为 `const MyReposPage()`。
+- 文案：`app_strings_community.dart` 的 `communityMineTitle` 改为「我的仓库」、`communityMineFailed` 改为「我的仓库加载失败」，删 `communityMineTabOwn` / `communityMineTabStars` / `communityMineEmptyStars`。
+- 测试：`test/features/community/presentation/my_repos_page_test.dart` 2 例（只展示我发布的仓库、空态）；全量 **273 例**通过，format / analyze 干净。
+- 实机验证（emulator-5554）：侧栏条目显示「我的仓库」；点进 `/mine` 页面只列当前账号发布的仓库，无「我 Star 的」段。（截图 `cardsharp-artifacts/evidence/2026-12-02-community-nofork/22-drawer-my-repos.png`、`23-my-repos-page.png`）
 
 ### 待做
 
