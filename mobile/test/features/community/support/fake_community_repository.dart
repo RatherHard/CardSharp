@@ -150,7 +150,6 @@ class FakeCommunityRepository implements CommunityRepository {
   Future<CommunityRepo> pushRepo(
     String repoId, {
     required String authorId,
-    required String title,
     required String description,
     required String color,
     required String cardType,
@@ -163,7 +162,7 @@ class FakeCommunityRepository implements CommunityRepository {
       id: repo.id,
       authorId: repo.authorId,
       authorName: repo.authorName,
-      title: title,
+      title: repo.title,
       description: description,
       color: color,
       cardCount: cards.length,

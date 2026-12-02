@@ -207,7 +207,6 @@ class LocalCommunityRepository implements CommunityRepository {
   Future<CommunityRepo> pushRepo(
     String repoId, {
     required String authorId,
-    required String title,
     required String description,
     required String color,
     required String cardType,
@@ -224,7 +223,6 @@ class LocalCommunityRepository implements CommunityRepository {
         _db.communityRepos,
       )..where((CommunityRepos t) => t.id.equals(repoId))).write(
         CommunityReposCompanion(
-          title: Value<String>(title),
           description: Value<String>(description),
           color: Value<String>(color),
           cardType: Value<String>(cardType),

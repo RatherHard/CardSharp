@@ -18,7 +18,6 @@ final class PushRepoUseCase {
     return _community.pushRepo(
       repoId,
       authorId: authorId,
-      title: deck.title,
       description: deck.description,
       color: deck.color,
       cardType: deck.cardType,

@@ -181,12 +181,11 @@ void main() {
       );
     });
 
-    test('推送更新：版本号 +1、卡片整集替换', () async {
+    test('推送更新：版本号 +1、卡片整集替换、不改仓库名', () async {
       final CommunityRepo repo = await repository.publishRepo(draft());
       final CommunityRepo pushed = await repository.pushRepo(
         repo.id,
         authorId: 'community-test1',
-        title: 'N2 核心词汇 · 环境篇（改）',
         description: '改过的简介',
         color: '#F59E0B',
         cardType: 'memory',
@@ -195,7 +194,7 @@ void main() {
       );
 
       expect(pushed.version, 2);
-      expect(pushed.title, 'N2 核心词汇 · 环境篇（改）');
+      expect(pushed.title, 'N2 核心词汇 · 环境篇');
       expect(pushed.cardCount, 1);
       final List<CommunityRepoCard> cards = await repository.fetchRepoCards(repo.id);
       expect(cards.map((CommunityRepoCard item) => item.fields.plaintext), <String>['汚染']);
@@ -208,7 +207,6 @@ void main() {
         repository.pushRepo(
           repo.id,
           authorId: 'test',
-          title: 'x',
           description: '',
           color: '',
           cardType: 'memory',

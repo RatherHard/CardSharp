@@ -84,11 +84,11 @@ abstract interface class CommunityRepository {
 
   /// 推送更新：作者把自己的本地内容覆盖到已有仓库，`version` +1。
   ///
+  /// 只更新内容与简介，**不改仓库名**（仓库名以发布那一刻为准，本轮不做重命名）；
   /// [authorId] 不是仓库作者时抛 [CommunityFailure.notAuthor]。
   Future<CommunityRepo> pushRepo(
     String repoId, {
     required String authorId,
-    required String title,
     required String description,
     required String color,
     required String cardType,
