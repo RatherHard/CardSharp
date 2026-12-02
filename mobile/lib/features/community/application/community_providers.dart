@@ -111,7 +111,7 @@ communityPlazaControllerProvider =
       CommunityPlazaController.new,
     );
 
-/// 「我的社区」两段列表：我发布的仓库、我 Star 的仓库。
+/// 我发布的仓库列表（「我的仓库」页；Star 列表见收藏页）。
 final FutureProvider<List<CommunityRepo>> mineOwnReposProvider =
     FutureProvider<List<CommunityRepo>>((Ref ref) async {
       final String? userId = ref.watch(communityUserIdProvider);

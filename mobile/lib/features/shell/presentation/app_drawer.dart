@@ -90,9 +90,9 @@ class AppDrawer extends ConsumerWidget {
                   ),
                   SizedBox(height: narrow ? 4 : 6),
                   _DrawerItem(
-                    itemKey: const ValueKey<String>('drawer_my_community_button'),
+                    itemKey: const ValueKey<String>('drawer_my_repos_button'),
                     icon: Icons.folder_shared_outlined,
-                    label: AppStrings.drawerMyCommunity,
+                    label: AppStrings.drawerMyRepos,
                     style: itemStyle,
                     iconSize: narrow ? 20 : 24,
                     gap: narrow ? 8 : 10,

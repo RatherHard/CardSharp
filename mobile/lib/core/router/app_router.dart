@@ -8,7 +8,7 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/cards/presentation/card_page.dart';
 import '../../features/community/presentation/community_plaza_page.dart';
 import '../../features/community/presentation/community_repo_detail_page.dart';
-import '../../features/community/presentation/my_community_page.dart';
+import '../../features/community/presentation/my_repos_page.dart';
 import '../../features/decks/presentation/deck_detail_page.dart';
 import '../../features/decks/presentation/decks_home_view.dart';
 import '../../features/review/presentation/review_page.dart';
@@ -90,7 +90,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ],
                   ),
-                  GoRoute(path: 'mine', name: 'mine', builder: (_, _) => const MyCommunityPage()),
+                  GoRoute(path: 'mine', name: 'mine', builder: (_, _) => const MyReposPage()),
                   GoRoute(
                     path: 'settings',
                     name: 'settings',

@@ -53,7 +53,7 @@ abstract final class AppStrings {
   static const String drawerGuestName = '请登录';
   static const String drawerSignOut = '退出登录';
   static const String drawerTrash = '回收站';
-  static const String drawerMyCommunity = '我的社区';
+  static const String drawerMyRepos = '我的仓库';
 
   // ---------------------------------------------------------------- 书架
   static const String shelfMenuTooltip = '侧栏';

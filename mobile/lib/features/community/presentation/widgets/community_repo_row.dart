@@ -4,7 +4,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../decks/presentation/widgets/deck_cover.dart';
 import '../../domain/community_repo.dart';
 
-/// 「我的社区」列表里的一行：封面 + 标题 + 作者/卡片数 + 社交计数。
+/// 社区仓库列表（我的仓库 / 收藏）里的一行：封面 + 标题 + 作者/卡片数 + 社交计数。
 class CommunityRepoRow extends StatelessWidget {
   const CommunityRepoRow({required this.repo, required this.onTap, super.key});
 

@@ -61,15 +61,12 @@ abstract final class AppStringsCommunity {
   static const String communityAddToShelfDuplicateTitle = '书架里已有同名卡片集，请先改名或删除后再添加';
   static const String communityAddToShelfFailed = '添加失败，请重试';
 
-  // ---------------------------------------------------------------- 我的社区
-  static const String communityMineTitle = '我的社区';
-  static const String communityMineTabOwn = '我的仓库';
-  static const String communityMineTabStars = '我 Star 的';
+  // ---------------------------------------------------------------- 我的仓库
+  static const String communityMineTitle = '我的仓库';
   static const String communityMineEmptyOwn = '还没有发布过仓库';
-  static const String communityMineEmptyStars = '还没有 Star 过仓库';
   static const String communityMineEmptySubtitle = '去社区广场逛逛，或把书架上的卡片集发布出去';
   static const String communityMineMenuTooltip = '侧栏';
-  static const String communityMineFailed = '我的社区加载失败';
+  static const String communityMineFailed = '我的仓库加载失败';
   static const String communityMineRetry = '重试';
 
   // ---------------------------------------------------------------- 卡片页分页
