@@ -88,6 +88,9 @@ abstract final class AppStringsCommunity {
   static const String communityStatusDownloadedOther = '来自社区';
   static const String communityStatusDownloadedSelf = '来自社区（自己的仓库）';
 
+  /// 「我的仓库」行专用：仓库还在，但对应的本地卡片集已经不在了。
+  static const String communityStatusLocalDeckMissing = '本地卡片集已删除';
+
   /// 下载副本的来源行：仓库名 + 作者。
   static String communitySourceLine(String repoTitle, String author) => '来源：$repoTitle · @$author';
 

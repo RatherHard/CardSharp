@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../decks/application/decks_controller.dart';
+import '../../decks/domain/deck.dart';
 import '../application/community_providers.dart';
 import '../domain/community_repo.dart';
 import 'widgets/community_repo_row.dart';
@@ -55,7 +57,7 @@ class MyReposPage extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                   itemCount: repos.length,
                   separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 8),
-                  itemBuilder: (BuildContext context, int index) => CommunityRepoRow(
+                  itemBuilder: (BuildContext context, int index) => _MyRepoRow(
                     repo: repos[index],
                     onTap: () => context.push<void>('/repo/${repos[index].id}'),
                   ),
@@ -63,5 +65,33 @@ class MyReposPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// 「我的仓库」的一行：在仓库行上补一条与卡片集详情同口径的社区状态。
+class _MyRepoRow extends ConsumerWidget {
+  const _MyRepoRow({required this.repo, required this.onTap});
+
+  final CommunityRepo repo;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String statusLine = _statusLine(ref);
+    return CommunityRepoRow(repo: repo, onTap: onTap, statusLine: statusLine);
+  }
+
+  /// 我的仓库必然是已上传状态；顺带提示本地卡片集是否还在。
+  String _statusLine(WidgetRef ref) {
+    final String? sourceDeckId = repo.sourceDeckId;
+    if (sourceDeckId == null) {
+      return AppStringsCommunity.communityStatusPublished(repo.version);
+    }
+    final List<Deck>? decks = ref.watch(decksControllerProvider).value?.decks;
+    // 书架还没加载完时先按「已上传」显示，避免闪一下「已删除」。
+    if (decks != null && !decks.any((Deck deck) => deck.id == sourceDeckId)) {
+      return AppStringsCommunity.communityStatusLocalDeckMissing;
+    }
+    return AppStringsCommunity.communityStatusPublished(repo.version);
   }
 }

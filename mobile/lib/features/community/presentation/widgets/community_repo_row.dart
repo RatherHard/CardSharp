@@ -6,10 +6,13 @@ import '../../domain/community_repo.dart';
 
 /// 社区仓库列表（我的仓库 / 收藏）里的一行：封面 + 标题 + 作者/卡片数 + 社交计数。
 class CommunityRepoRow extends StatelessWidget {
-  const CommunityRepoRow({required this.repo, required this.onTap, super.key});
+  const CommunityRepoRow({required this.repo, required this.onTap, this.statusLine, super.key});
 
   final CommunityRepo repo;
   final VoidCallback onTap;
+
+  /// 可选的社区状态行（「我的仓库」用，口径与卡片集详情一致）。
+  final String? statusLine;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +65,16 @@ class CommunityRepoRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
+                    if (statusLine != null) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        statusLine!,
+                        key: ValueKey<String>('repo_status_${repo.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(color: scheme.primary),
+                      ),
+                    ],
                   ],
                 ),
               ),
