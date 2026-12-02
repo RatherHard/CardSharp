@@ -8,10 +8,9 @@ import '../domain/community_repo.dart';
 import 'widgets/community_plaza_row.dart';
 import 'widgets/community_state_views.dart';
 
-/// 社区广场（底部 Tab 3）：浏览所有公开仓库，进入详情做 star / 下载 / Fork。
+/// 社区广场（底部 Tab 3）：浏览所有公开仓库，进入详情后 star / 添加到书架。
 ///
-/// 列表本身只管「展示 + 触底加载」，写操作都在详情页做（决策 §四：详情页是
-/// 唯一操作入口）；每条只保留最轻的 star 快捷按钮。
+/// 列表本身只管「展示 + 触底加载」；行内只保留最轻的 star 快捷按钮。
 ///
 /// 顶部搜索框先按「已加载仓库」做本地过滤（标题 / 简介 / 作者），真正的全量
 /// 搜索等接入后端后再换掉。

@@ -22,7 +22,6 @@ abstract final class AppStringsCommunity {
   // ---------------------------------------------------------------- 社区仓库详情
   static const String communityDetailAuthorPrefix = '@';
   static const String communityDetailTitle = '仓库详情';
-  static const String communityDetailNotFound = '仓库不存在或已删除';
   static const String communityDetailLoadFailed = '仓库加载失败';
   static const String communityDetailCardsTitle = '卡片列表';
   static const String communityDetailEmptyCards = '这个仓库还没有卡片';
@@ -68,7 +67,6 @@ abstract final class AppStringsCommunity {
   static const String communityMineEmptySubtitle = '去社区广场逛逛，或把书架上的卡片集发布出去';
   static const String communityMineMenuTooltip = '侧栏';
   static const String communityMineFailed = '我的仓库加载失败';
-  static const String communityMineRetry = '重试';
 
   // ---------------------------------------------------------------- 卡片页分页
   static const String communityPagerShelf = '书架';

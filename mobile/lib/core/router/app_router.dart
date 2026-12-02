@@ -21,7 +21,7 @@ import '../../features/trash/presentation/trash_page.dart';
 /// 登录页路径。守卫与侧栏都引用它，避免字符串散落。
 const String kLoginPath = '/login';
 
-/// 助手 / 社区两个占位 Tab 的路径。三个 Tab 各自需要一条根路径。
+/// 助手 / 社区广场两个 Tab 的路径。三个 Tab 各自需要一条根路径。
 const String kAssistantPath = '/assistant';
 const String kCommunityPath = '/community';
 
@@ -114,7 +114,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
               ),
             ],
           ),
-          // Tab 2 / 3：暂为空白占位，但同样保留独立导航栈。
+          // Tab 2：助手仍是占位；Tab 3 是社区广场，两者各自保留独立导航栈。
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
