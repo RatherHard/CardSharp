@@ -1,6 +1,6 @@
 # 社区功能决策记录（2026-12-01）
 
-> 状态：进行中。已定 15 条，共享库 schema 已由维护者批准（「都同意，开工吧」）；M1（多账号 + 按用户分库 + 预置数据）代码已落地，M2–M5 待做。
+> 状态：已落地。已定 15 条，共享库 schema 已由维护者批准（「都同意，开工吧」）；M1–M5（多账号/分库/种子 → 共享库+广场 → 详情+star/下载/fork → 发布/推送 → 我的社区+双页+悬浮球）代码与实机验证均已完成，PR 与正式搜索仍待做。
 > 背景：`docs/02` / `docs/03` 把社区划在 MVP 外（V2）；本轮由维护者决定提前落地。
 > 范围：只做社区功能；后端另开一轮，本轮用「本地模拟后端」把界面与交互跑通。
 
@@ -112,6 +112,28 @@
 - 测试：`cardsharp/mobile/test/features/community/` 三个文件 10 例（建库种子、查询与计数、广场渲染/空态/错误态）；全量 246 例通过。
 - 实机验证：三账号中任一账号登录后，社区 Tab 均能看到另外两个账号的占位仓库；重启 App 不重复写入占位仓库。
 
+### M3 仓库详情 + star / 下载 / fork（已完成，2026-12-02）
+
+- 详情页：`cardsharp/mobile/lib/features/community/presentation/community_repo_detail_page.dart`，顶层路由 `/repo/:repoId`（不在 shell 内，进详情后底栏隐藏）；头部封面 / 标题 / `@作者` / 卡数 / 收藏·下载·Fork 计数，下面是简介、动作按钮与卡片快照列表。
+- star：只计收藏数，乐观更新后回滚失败提示（D6）；自己的仓库按钮置灰（语义树里带提示文案，不是弹窗）。
+- 下载：走 `ImportDeckUseCase`，`source_key = 仓库 id`，重复下载命中同一编号直接覆盖（D6）；本地已有同名卡片集时给「请先改名或删除」的专门提示。
+- fork：先复制共享库仓库，再导入本地书架，本地标题加 ` · Fork` 后缀避免与下载副本撞名；导入失败会把刚建的 fork 仓库回滚（`CommunityRepository.deleteRepo`），不留孤儿 fork（D4）。
+- 测试：`cardsharp/mobile/test/features/community/` 增至 36 例；全量 274 例通过。
+
+### M4 发布与推送（已完成，2026-12-02）
+
+- 发布入口在卡片集详情页 AppBar：未发布时 `发布到社区`，已发布且是作者时 `推送更新`（`cardsharp/mobile/lib/features/community/presentation/publish_to_community_test.dart`）。
+- 发布 = 本地 `Deck` + `Card` 快照写共享库（`version` 从 1 开始）；推送 = 整集覆盖 + `version + 1`（D2 / D3 手动推送）。
+- 推送前必须先把卡片列表取全再提交，否则会把仓库推成 0 卡（详情页是独立路由，卡片没被预加载，真机踩过后已加回归测试）。
+
+### M5 我的社区 + 双页入口 + 搜索占位悬浮球（已完成，2026-12-02）
+
+- 卡片 Tab 改为双页 `PageView`：书架 ↔ 我的社区（`cardsharp/mobile/lib/features/decks/presentation/decks_home_view.dart`），底部指示器可点；侧栏新增「我的社区」（D11）。
+- 我的社区三段：我的仓库 / 我 Fork 的 / 我 Star 的（`cardsharp/mobile/lib/features/community/presentation/my_community_page.dart`），空态、点行进仓库详情。
+- 搜索：社区页右下角可拖动悬浮球，点击提示「社区搜索即将上线」，位置归一化后持久化（`shared_preferences`，key `community.ball.dx` / `community.ball.dy`），重启记住（D12）。
+- 测试：仓库详情 6 例、我的社区 2 例、悬浮球 3 例、fork 回滚 1 例、发布/推送 2 例、卡片 Tab 双页 3 例；全量 **274 例**通过，行覆盖率见门禁输出。
+- 实机验证（2026-12-02，emulator-5554）：test 发布「五十音」→ test1 在广场看到并 star（收藏 1）/ 下载（书架出现同名集）/ Fork（我的社区「我 Fork 的」出现副本，广场 Fork 计数 1）；悬浮球拖动到左上并重启后位置保持。（截图目录 `cardsharp-artifacts/evidence/2026-12-02-community-m3m5/`）
+
 ### 待做
 
-M3 仓库详情 + star / 下载 / fork、M4 发布 / 推送、M5 我的社区 + 搜索占位悬浮球。
+PR（D5 暂缓）；搜索正式实现；社区仓库下架 / 编辑简介；接后端时用 `HttpCommunityRepository` 替换 `LocalCommunityRepository`，页面与 provider 不动。
