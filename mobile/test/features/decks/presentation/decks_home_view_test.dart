@@ -51,7 +51,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey<String>('mine_tab_repos')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('mine_tab_forks')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('mine_tab_stars')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('mine_back_to_shelf')), findsOneWidget);
   });

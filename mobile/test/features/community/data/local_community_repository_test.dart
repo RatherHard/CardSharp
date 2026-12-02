@@ -10,8 +10,8 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 广场仓储的查询口径：软删过滤、更新时间倒序、star/下载/fork 现算、游标分页，
-/// 以及发布 / 推送 / fork / 收藏 / 下载这些写路径。
+/// 广场仓储的查询口径：软删过滤、更新时间倒序、star/下载 现算、游标分页，
+/// 以及发布 / 推送 / 收藏 / 下载这些写路径。
 void main() {
   late CommunityDatabase db;
   late LocalCommunityRepository repository;
@@ -30,7 +30,6 @@ void main() {
     String authorId = 'community-test1',
     String title = '示例仓库',
     int updatedAt = 0,
-    String? forkedFromRepoId,
     int? deletedAt,
   }) async {
     await db
@@ -44,7 +43,6 @@ void main() {
             description: '简介',
             color: const Value<String>('#10B981'),
             cardCount: const Value<int>(3),
-            forkedFromRepoId: Value<String?>(forkedFromRepoId),
             createdAt: updatedAt,
             updatedAt: updatedAt,
             deletedAt: Value<int?>(deletedAt),
@@ -95,31 +93,22 @@ void main() {
   }
 
   group('只读口径', () {
-    test('列表按更新时间倒序，star / 下载 / fork 计数现算', () async {
+    test('列表按更新时间倒序，star / 下载 计数现算', () async {
       await insertRepo(id: 'repo-a', title: '早发布的仓库', updatedAt: 100);
       await insertRepo(id: 'repo-b', title: '刚更新的仓库', updatedAt: 200);
       await insertLink(id: 'l1', repoId: 'repo-a', userId: 'test', kind: 'star');
       await insertLink(id: 'l2', repoId: 'repo-a', userId: 'community-test2', kind: 'star');
       await insertLink(id: 'l3', repoId: 'repo-a', userId: 'test', kind: 'download');
-      // 有人 fork 了 repo-a：fork 数按「谁的 forkedFromRepoId 指向它」现算。
-      await insertRepo(id: 'repo-a-fork', forkedFromRepoId: 'repo-a', updatedAt: 300);
 
       final PagedResult<CommunityRepo> page = await repository.fetchRepos();
 
-      expect(page.items.map((CommunityRepo repo) => repo.id), <String>[
-        'repo-a-fork',
-        'repo-b',
-        'repo-a',
-      ]);
-      final CommunityRepo fork = page.items.first;
-      expect(fork.forkedFromRepoId, 'repo-a');
+      expect(page.items.map((CommunityRepo repo) => repo.id), <String>['repo-b', 'repo-a']);
       final CommunityRepo a = page.items.last;
       expect(a.starCount, 2);
       expect(a.downloadCount, 1);
-      expect(a.forkCount, 1);
       expect(a.cardCount, 3);
       expect(a.authorName, 'community-test1');
-      expect(page.items[1].starCount, 0);
+      expect(page.items.first.starCount, 0);
       expect(page.nextCursor, isNull);
     });
 
@@ -224,53 +213,7 @@ void main() {
     });
   });
 
-  group('fork / 收藏 / 下载', () {
-    test('fork 复制卡片并记下来源，原仓库 fork 数 +1', () async {
-      final CommunityRepo origin = await repository.publishRepo(draft());
-
-      final CommunityRepo forked = await repository.forkRepo(
-        origin.id,
-        newAuthorId: 'community-test2',
-        newAuthorName: 'community-test2',
-      );
-
-      expect(forked.forkedFromRepoId, origin.id);
-      expect(forked.forkedFromVersion, 1);
-      expect(forked.authorId, 'community-test2');
-      expect(forked.cardCount, 2);
-      expect(forked.id, isNot(origin.id));
-
-      final List<CommunityRepoCard> forkCards = await repository.fetchRepoCards(forked.id);
-      expect(forkCards.map((CommunityRepoCard item) => item.fields.plaintext), <String>[
-        '環境',
-        '資源',
-      ]);
-
-      final CommunityRepo freshOrigin = await repository.fetchRepo(origin.id);
-      expect(freshOrigin.forkCount, 1);
-      // fork 副本不出现在「我的仓库（原创）」，只在「我 fork 的」里。
-      expect(await repository.fetchOwnedRepos('community-test2'), isEmpty);
-      expect(
-        (await repository.fetchForkedRepos('community-test2')).map((CommunityRepo item) => item.id),
-        <String>[forked.id],
-      );
-    });
-
-    test('fork 自己的仓库会被拒绝', () async {
-      final CommunityRepo origin = await repository.publishRepo(draft());
-
-      await expectLater(
-        repository.forkRepo(origin.id, newAuthorId: 'community-test1', newAuthorName: 'x'),
-        throwsA(
-          isA<CommunityException>().having(
-            (CommunityException error) => error.failure,
-            'failure',
-            CommunityFailure.ownRepo,
-          ),
-        ),
-      );
-    });
-
+  group('收藏 / 下载', () {
     test('收藏可重复点但只算一次，取消后归零并出现在「我 star 的」里', () async {
       final CommunityRepo repo = await repository.publishRepo(draft());
 
@@ -293,18 +236,16 @@ void main() {
       expect(await repository.fetchStarredRepos('test'), isEmpty);
     });
 
-    test('自己的仓库不能收藏', () async {
+    test('自己的仓库也可以收藏', () async {
       final CommunityRepo repo = await repository.publishRepo(draft());
 
-      await expectLater(
-        repository.setStar(repo.id, userId: 'community-test1', starred: true),
-        throwsA(
-          isA<CommunityException>().having(
-            (CommunityException error) => error.failure,
-            'failure',
-            CommunityFailure.ownRepo,
-          ),
-        ),
+      await repository.setStar(repo.id, userId: 'community-test1', starred: true);
+
+      expect((await repository.fetchRepo(repo.id)).starCount, 1);
+      expect(
+        (await repository.fetchStarredRepos('community-test1'))
+            .map((CommunityRepo item) => item.id),
+        <String>[repo.id],
       );
     });
 

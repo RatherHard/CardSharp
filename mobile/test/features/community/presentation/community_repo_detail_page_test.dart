@@ -6,8 +6,8 @@ import 'package:cardsharp/features/cards/domain/card.dart';
 import 'package:cardsharp/features/community/application/community_providers.dart';
 import 'package:cardsharp/features/community/domain/community_repo.dart';
 import 'package:cardsharp/features/community/presentation/community_repo_detail_page.dart';
-import 'package:cardsharp/features/decks/domain/deck.dart';
 import 'package:cardsharp/features/decks/data/local_deck_repository.dart';
+import 'package:cardsharp/features/decks/domain/deck.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,9 +50,10 @@ Future<_Harness> _pumpDetail(
   FakeCommunityRepository repository, {
   String repoId = 'repo-1',
   String userId = 'test',
+  AppDatabase? database,
 }) async {
-  final AppDatabase db = AppDatabase(NativeDatabase.memory());
-  addTearDown(db.close);
+  final AppDatabase db = database ?? AppDatabase(NativeDatabase.memory());
+  if (database == null) addTearDown(db.close);
   final ProviderContainer container = ProviderContainer(
     overrides: [
       communityRepositoryProvider.overrideWithValue(repository),
@@ -89,17 +90,17 @@ void main() {
     expect(find.text('N2 核心词汇 · 环境篇'), findsNWidgets(2));
     expect(find.text('@community-test1'), findsOneWidget);
     expect(find.text('环境话题的常见词汇。'), findsOneWidget);
-    expect(find.text('收藏 0 · 下载 0 · Fork 0'), findsOneWidget);
+    expect(find.text('收藏 0 · 下载 0'), findsOneWidget);
     expect(find.text('環境'), findsOneWidget);
     expect(find.text('資源'), findsOneWidget);
-    // 别人的仓库：收藏 / 下载 / Fork 都可点。
+    // 别人的仓库：收藏、添加到书架都可点，没有 Fork / 推送。
     expect(find.byKey(const ValueKey<String>('community_star_button')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('community_download_button')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('community_fork_button')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('community_fork_button')), findsNothing);
     expect(find.byKey(const ValueKey<String>('community_push_button')), findsNothing);
   });
 
-  testWidgets('自己的仓库：收藏禁用、只显示推送更新', (WidgetTester tester) async {
+  testWidgets('自己的仓库：收藏可点；内容不在书架上时可添加到书架', (WidgetTester tester) async {
     final FakeCommunityRepository repository = FakeCommunityRepository(
       repos: <CommunityRepo>[_repo(authorId: 'test')],
     );
@@ -108,10 +109,25 @@ void main() {
     final FilledButton starButton = tester.widget<FilledButton>(
       find.byKey(const ValueKey<String>('community_star_button')),
     );
-    expect(starButton.onPressed, isNull);
-    expect(find.byKey(const ValueKey<String>('community_push_button')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('community_download_button')), findsNothing);
-    expect(find.byKey(const ValueKey<String>('community_fork_button')), findsNothing);
+    expect(starButton.onPressed, isNotNull);
+    expect(find.text(AppStringsCommunity.communityDetailAddToShelf), findsOneWidget);
+  });
+
+  testWidgets('自己的仓库内容在书架上时，按钮显示「已添加到书架」并禁用', (WidgetTester tester) async {
+    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final LocalDeckRepository decks = LocalDeckRepository(db);
+    final Deck deck = await decks.createDeck(title: 'N2 核心词汇 · 环境篇');
+    final FakeCommunityRepository repository = FakeCommunityRepository(
+      repos: <CommunityRepo>[_repo(authorId: 'test', sourceDeckId: deck.id)],
+    );
+    await _pumpDetail(tester, repository, database: db);
+
+    final FilledButton addButton = tester.widget<FilledButton>(
+      find.byKey(const ValueKey<String>('community_download_button')),
+    );
+    expect(addButton.onPressed, isNull);
+    expect(find.text(AppStringsCommunity.communityDetailAddedToShelf), findsOneWidget);
   });
 
   testWidgets('点收藏后按钮变「已收藏」，计数 +1', (WidgetTester tester) async {
@@ -124,11 +140,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStringsCommunity.communityDetailStarred), findsOneWidget);
-    expect(find.text('收藏 1 · 下载 0 · Fork 0'), findsOneWidget);
+    expect(find.text('收藏 1 · 下载 0'), findsOneWidget);
     expect((await repository.fetchRepo('repo-1')).starCount, 1);
   });
 
-  testWidgets('下载：二次确认后导入本地书架，并记下载次数', (WidgetTester tester) async {
+  testWidgets('添加到书架：二次确认后导入本地书架，按钮变「已添加到书架」', (WidgetTester tester) async {
     final FakeCommunityRepository repository = FakeCommunityRepository(
       repos: <CommunityRepo>[_repo()],
       cards: <String, List<CardFields>>{
@@ -150,7 +166,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(SnackBar),
-        matching: find.text(AppStringsCommunity.communityDownloadSuccess),
+        matching: find.text(AppStringsCommunity.communityAddToShelfSuccess),
       ),
       findsOneWidget,
     );
@@ -159,47 +175,12 @@ void main() {
     expect(page.items, hasLength(1));
     expect(page.items.single.title, 'N2 核心词汇 · 环境篇');
     expect((await repository.fetchRepo('repo-1')).downloadCount, 1);
-  });
-
-  testWidgets('推送更新会把本地卡片带上，不会把仓库推空', (WidgetTester tester) async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
-    final LocalDeckRepository decks = LocalDeckRepository(db);
-    final LocalCardRepository cards = LocalCardRepository(db);
-    final Deck deck = await decks.createDeck(title: '五十音 · 清音入门');
-    await cards.addCards(deck.id, <CardFields>[
-      const CardFields(plaintext: 'あ', ciphertext: 'ア'),
-      const CardFields(plaintext: 'い', ciphertext: 'イ'),
-      const CardFields(plaintext: 'う', ciphertext: 'ウ'),
-    ]);
-    final FakeCommunityRepository repository = FakeCommunityRepository(
-      repos: <CommunityRepo>[_repo(authorId: 'test', cardCount: 3, sourceDeckId: deck.id)],
+    // 关系表记下落地卡片集后，详情页按钮应变成不可点的「已添加到书架」。
+    final FilledButton addButton = tester.widget<FilledButton>(
+      find.byKey(const ValueKey<String>('community_download_button')),
     );
-    final ProviderContainer container = ProviderContainer(
-      overrides: [
-        communityRepositoryProvider.overrideWithValue(repository),
-        communityUserIdProvider.overrideWithValue('test'),
-        deckRepositoryProvider.overrideWithValue(decks),
-        cardRepositoryProvider.overrideWithValue(cards),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: CommunityRepoDetailPage(repoId: 'repo-1')),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey<String>('community_push_button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('community_confirm_ok')));
-    await tester.pumpAndSettle();
-
-    // 回归：详情页没有预加载卡片列表，推送前必须自己取，否则仓库会被推成 0 卡。
-    expect(await repository.fetchRepoCards('repo-1'), hasLength(3));
-    expect((await repository.fetchRepo('repo-1')).version, 2);
+    expect(addButton.onPressed, isNull);
+    expect(find.text(AppStringsCommunity.communityDetailAddedToShelf), findsWidgets);
   });
 
   testWidgets('空仓库显示空卡片提示', (WidgetTester tester) async {

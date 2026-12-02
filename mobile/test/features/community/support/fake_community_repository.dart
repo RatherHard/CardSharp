@@ -7,7 +7,7 @@ import 'package:cardsharp/features/community/domain/community_repository.dart';
 
 /// 内存版社区仓储：行为与 `LocalCommunityRepository` 对齐，供页面/用例测试替身。
 ///
-/// 只实现测试用得到的语义（计数、star、下载、fork、发布/推送），不做分页之外的
+/// 只实现测试用得到的语义（计数、star、添加到书架、发布/推送），不做分页之外的
 /// 排序兜底；`shouldFail` 用来验证错误态与重试。
 class FakeCommunityRepository implements CommunityRepository {
   FakeCommunityRepository({List<CommunityRepo>? repos, Map<String, List<CardFields>>? cards})
@@ -24,7 +24,7 @@ class FakeCommunityRepository implements CommunityRepository {
   /// repoId → 收藏该仓库的用户 id 集合。
   final Map<String, Set<String>> _stars = <String, Set<String>>{};
 
-  /// repoId → userId → 下载落地的本地卡片集 id。
+  /// repoId → userId → 添加到书架后的本地卡片集 id。
   final Map<String, Map<String, String>> _downloads = <String, Map<String, String>>{};
 
   /// 置 true 后下一次查询抛错，用来验证错误态与重试。
@@ -81,17 +81,7 @@ class FakeCommunityRepository implements CommunityRepository {
   Future<List<CommunityRepo>> fetchOwnedRepos(String authorId, {String? viewerId}) async {
     return <CommunityRepo>[
       for (final CommunityRepo repo in _repos)
-        if (repo.authorId == authorId && repo.forkedFromRepoId == null)
-          _compose(repo, viewerId: viewerId),
-    ];
-  }
-
-  @override
-  Future<List<CommunityRepo>> fetchForkedRepos(String authorId, {String? viewerId}) async {
-    return <CommunityRepo>[
-      for (final CommunityRepo repo in _repos)
-        if (repo.authorId == authorId && repo.forkedFromRepoId != null)
-          _compose(repo, viewerId: viewerId),
+        if (repo.authorId == authorId) _compose(repo, viewerId: viewerId),
     ];
   }
 
@@ -170,53 +160,10 @@ class FakeCommunityRepository implements CommunityRepository {
       createdAt: repo.createdAt,
       updatedAt: repo.updatedAt.add(const Duration(minutes: 1)),
       sourceDeckId: repo.sourceDeckId,
-      forkedFromRepoId: repo.forkedFromRepoId,
-      forkedFromVersion: repo.forkedFromVersion,
     );
     _replace(updated);
     _cards[repoId] = <CardFields>[...cards];
     return _compose(updated);
-  }
-
-  @override
-  Future<CommunityRepo> forkRepo(
-    String repoId, {
-    required String newAuthorId,
-    required String newAuthorName,
-  }) async {
-    final CommunityRepo origin = _require(repoId);
-    if (origin.authorId == newAuthorId) throw const CommunityException(CommunityFailure.ownRepo);
-    final CommunityRepo forked = CommunityRepo(
-      id: 'repo-fork-${_seq++}',
-      authorId: newAuthorId,
-      authorName: newAuthorName,
-      title: origin.title,
-      description: origin.description,
-      color: origin.color,
-      cardCount: origin.cardCount,
-      version: 1,
-      createdAt: origin.createdAt,
-      updatedAt: origin.updatedAt,
-      forkedFromRepoId: origin.id,
-      forkedFromVersion: origin.version,
-    );
-    _repos.add(forked);
-    _cards[forked.id] = <CardFields>[...?_cards[repoId]];
-    return _compose(forked);
-  }
-
-  @override
-  Future<void> bindSourceDeck(String repoId, String sourceDeckId) async {
-    final CommunityRepo repo = _require(repoId);
-    _replace(_copy(repo, sourceDeckId: sourceDeckId));
-  }
-
-  @override
-  Future<void> deleteRepo(String repoId) async {
-    _repos.removeWhere((CommunityRepo repo) => repo.id == repoId);
-    _cards.remove(repoId);
-    _stars.remove(repoId);
-    _downloads.remove(repoId);
   }
 
   @override
@@ -226,7 +173,6 @@ class FakeCommunityRepository implements CommunityRepository {
     required bool starred,
   }) async {
     final CommunityRepo repo = _require(repoId);
-    if (repo.authorId == userId) throw const CommunityException(CommunityFailure.ownRepo);
     final Set<String> users = _stars.putIfAbsent(repoId, () => <String>{});
     if (starred) {
       users.add(userId);
@@ -242,8 +188,7 @@ class FakeCommunityRepository implements CommunityRepository {
     required String userId,
     required String localDeckId,
   }) async {
-    final CommunityRepo repo = _require(repoId);
-    if (repo.authorId == userId) throw const CommunityException(CommunityFailure.ownRepo);
+    _require(repoId);
     _downloads.putIfAbsent(repoId, () => <String, String>{})[userId] = localDeckId;
   }
 
@@ -264,16 +209,13 @@ class FakeCommunityRepository implements CommunityRepository {
     repo,
     starCount: _stars[repo.id]?.length ?? 0,
     downloadCount: _downloads[repo.id]?.length ?? 0,
-    forkCount: _repos.where((CommunityRepo item) => item.forkedFromRepoId == repo.id).length,
     starredByMe: viewerId != null && (_stars[repo.id]?.contains(viewerId) ?? false),
   );
 
   CommunityRepo _copy(
     CommunityRepo repo, {
-    String? sourceDeckId,
     int? starCount,
     int? downloadCount,
-    int? forkCount,
     bool? starredByMe,
   }) => CommunityRepo(
     id: repo.id,
@@ -286,12 +228,9 @@ class FakeCommunityRepository implements CommunityRepository {
     version: repo.version,
     createdAt: repo.createdAt,
     updatedAt: repo.updatedAt,
-    sourceDeckId: sourceDeckId ?? repo.sourceDeckId,
-    forkedFromRepoId: repo.forkedFromRepoId,
-    forkedFromVersion: repo.forkedFromVersion,
+    sourceDeckId: repo.sourceDeckId,
     starCount: starCount ?? repo.starCount,
     downloadCount: downloadCount ?? repo.downloadCount,
-    forkCount: forkCount ?? repo.forkCount,
     starredByMe: starredByMe ?? repo.starredByMe,
   );
 }

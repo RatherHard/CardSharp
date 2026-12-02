@@ -73,7 +73,7 @@ void main() {
     expect(find.text('N2 核心词汇 · 职场篇'), findsOneWidget);
     expect(find.text('环境话题的常见词汇。'), findsNWidgets(2));
     expect(find.text('community-test1 · 3 张卡片'), findsOneWidget);
-    expect(find.text('收藏 0 · 下载 0 · Fork 0'), findsNWidgets(2));
+    expect(find.text('收藏 0 · 下载 0'), findsNWidgets(2));
     expect(find.byKey(const ValueKey<String>('community_repo_repo-1')), findsOneWidget);
   });
 
@@ -89,14 +89,14 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('community_star_button_repo-1')));
     await tester.pumpAndSettle();
-    expect(find.text('收藏 1 · 下载 0 · Fork 0'), findsOneWidget);
+    expect(find.text('收藏 1 · 下载 0'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('community_star_button_repo-1')));
     await tester.pumpAndSettle();
-    expect(find.text('收藏 0 · 下载 0 · Fork 0'), findsOneWidget);
+    expect(find.text('收藏 0 · 下载 0'), findsOneWidget);
   });
 
-  testWidgets('自己的仓库不能收藏（按钮禁用）', (WidgetTester tester) async {
+  testWidgets('自己的仓库也可以收藏', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -107,12 +107,13 @@ void main() {
     await _pumpPlaza(tester, repository);
 
     final IconButton button = tester.widget<IconButton>(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('community_star_button_repo-1')),
-        matching: find.byType(IconButton),
-      ),
+      find.byKey(const ValueKey<String>('community_star_button_repo-1')),
     );
-    expect(button.onPressed, isNull);
+    expect(button.onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const ValueKey<String>('community_star_button_repo-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('收藏 1 · 下载 0'), findsOneWidget);
   });
 
   testWidgets('广场为空时显示空态', (WidgetTester tester) async {
