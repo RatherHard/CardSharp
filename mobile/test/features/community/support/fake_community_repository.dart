@@ -1,5 +1,6 @@
 import 'package:cardsharp/core/network/page.dart';
 import 'package:cardsharp/features/cards/domain/card.dart';
+import 'package:cardsharp/features/community/domain/community_deck_state.dart';
 import 'package:cardsharp/features/community/domain/community_repo.dart';
 import 'package:cardsharp/features/community/domain/community_repo_card.dart';
 import 'package:cardsharp/features/community/domain/community_repo_draft.dart';
@@ -99,6 +100,32 @@ class FakeCommunityRepository implements CommunityRepository {
       if (repo.sourceDeckId == sourceDeckId) return _compose(repo);
     }
     return null;
+  }
+
+  @override
+  Future<CommunityDeckState> fetchDeckState(String deckId, {required String userId}) async {
+    for (final CommunityRepo repo in _repos) {
+      if (repo.sourceDeckId == deckId) {
+        return CommunityDeckState(
+          status: CommunityDeckStatus.published,
+          repo: _compose(repo, viewerId: userId),
+        );
+      }
+    }
+    for (final MapEntry<String, Map<String, String>> entry in _downloads.entries) {
+      for (final MapEntry<String, String> user in entry.value.entries) {
+        if (user.value == deckId) {
+          final CommunityRepo repo = _require(entry.key);
+          return CommunityDeckState(
+            status: repo.authorId == user.key
+                ? CommunityDeckStatus.downloadedFromSelf
+                : CommunityDeckStatus.downloadedFromOther,
+            repo: _compose(repo, viewerId: userId),
+          );
+        }
+      }
+    }
+    return const CommunityDeckState.unpublished();
   }
 
   @override

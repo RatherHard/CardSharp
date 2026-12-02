@@ -2,6 +2,7 @@ import 'package:cardsharp/core/network/page.dart';
 import 'package:cardsharp/features/cards/domain/card.dart';
 import 'package:cardsharp/features/community/data/community_database.dart';
 import 'package:cardsharp/features/community/data/local_community_repository.dart';
+import 'package:cardsharp/features/community/domain/community_deck_state.dart';
 import 'package:cardsharp/features/community/domain/community_repo.dart';
 import 'package:cardsharp/features/community/domain/community_repo_card.dart';
 import 'package:cardsharp/features/community/domain/community_repo_draft.dart';
@@ -271,6 +272,72 @@ void main() {
             CommunityFailure.notFound,
           ),
         ),
+      );
+    });
+
+    test('卡片集状态：本地未推送', () async {
+      final CommunityDeckState state = await repository.fetchDeckState(
+        'local-deck-unknown',
+        userId: 'test',
+      );
+
+      expect(state.status, CommunityDeckStatus.unpublished);
+      expect(state.repo, isNull);
+      expect(state.canPublish, isTrue);
+    });
+
+    test('卡片集状态：自己发布的仓库 → published，可直接推送', () async {
+      final CommunityRepo repo = await repository.publishRepo(draft());
+
+      final CommunityDeckState state = await repository.fetchDeckState(
+        'local-deck-1',
+        userId: 'test',
+      );
+
+      expect(state.status, CommunityDeckStatus.published);
+      expect(state.repo?.id, repo.id);
+      expect(state.canPush, isTrue);
+      expect(state.isDownloaded, isFalse);
+    });
+
+    test('卡片集状态：从社区下载的他人仓库 → downloadedFromOther，不能推送', () async {
+      final CommunityRepo repo = await repository.publishRepo(
+        draft(authorId: 'community-test2', sourceDeckId: 'their-deck-1'),
+      );
+      await repository.recordDownload(repo.id, userId: 'test', localDeckId: 'my-copy-1');
+
+      final CommunityDeckState state = await repository.fetchDeckState('my-copy-1', userId: 'test');
+
+      expect(state.status, CommunityDeckStatus.downloadedFromOther);
+      expect(state.repo?.id, repo.id);
+      expect(state.sourceAuthor, 'community-test2');
+      expect(state.canPush, isFalse);
+      expect(state.isDownloaded, isTrue);
+    });
+
+    test('卡片集状态：下载自自己的仓库 → downloadedFromSelf，仍可推送', () async {
+      final CommunityRepo repo = await repository.publishRepo(draft(authorId: 'test'));
+      await repository.recordDownload(repo.id, userId: 'test', localDeckId: 'my-copy-1');
+
+      final CommunityDeckState state = await repository.fetchDeckState('my-copy-1', userId: 'test');
+
+      expect(state.status, CommunityDeckStatus.downloadedFromSelf);
+      expect(state.canPush, isTrue);
+    });
+
+    test('两个不同的人推送同名同内容的卡片集：社区里是两条仓库（不按名字合并）', () async {
+      final CommunityRepo first = await repository.publishRepo(
+        draft(authorId: 'community-test1', sourceDeckId: 'deck-a', title: '同名卡片集'),
+      );
+      final CommunityRepo second = await repository.publishRepo(
+        draft(authorId: 'community-test2', sourceDeckId: 'deck-b', title: '同名卡片集'),
+      );
+
+      expect(first.id, isNot(second.id));
+      expect((await repository.fetchRepos()).items, hasLength(2));
+      expect(
+        (await repository.fetchRepos()).items.map((CommunityRepo item) => item.authorId).toSet(),
+        <String>{'community-test1', 'community-test2'},
       );
     });
   });
