@@ -93,6 +93,14 @@
 - 测试：`test/features/community/presentation/deck_community_state_test.dart` 4 例各补断言（本地未推送、已上传有「导入封面」；他人下载、自己下载的副本没有）；全量 **282 例**通过，format / analyze 干净。
 - 实机（emulator-5554）：community-test1 点开从 test 下载的「五十音」→ 动作区只有禁用的云图标 + 「多选」，没有「导入封面」；点开自己的「环境篇」（已上传 v1）→ 仍有「导入封面」与「推送更新」。（截图 `11-shelf-after-cover-fix.png`、`12-downloaded-no-cover-import.png`、`13-own-published-has-cover-import.png`）
 
+### M12 「我的仓库」列表加状态（已完成，2026-12-02）
+
+- `cardsharp/mobile/lib/features/community/presentation/widgets/community_repo_row.dart` 新增可选 `statusLine`（Key `repo_status_<repoId>`，primary 色）。
+- `cardsharp/mobile/lib/features/community/presentation/my_repos_page.dart` 用 `_MyRepoRow` 计算状态：默认 `已上传到社区 · vN`（取 `repo.version`）；若 `sourceDeckId` 对应本地卡片集已不在书架（`decksControllerProvider` 的列表里找不到）则显示 `本地卡片集已删除`；书架加载中先按已上传显示，避免闪提示（D25）。
+- 文案：`app_strings_community.dart` 新增 `communityStatusLocalDeckMissing = '本地卡片集已删除'`。
+- 测试：`test/features/community/presentation/my_repos_page_test.dart` 增断言（状态行文案、`repo_status_repo-own` Key、「本地卡片集已删除」用例），并补 deck/card 仓储 override；全量 **283 例**通过，format / analyze 干净。
+- 实机（emulator-5554）：侧栏 → 我的仓库，两条仓库都显示 `已上传到社区 · v1`（截图 `14-my-repos-with-status.png`）。
+
 ### 待做
 
 PR（D5 暂缓）；fork（D16 明确不做）；搜索正式实现；社区仓库下架 / 编辑简介；接后端时用 `HttpCommunityRepository` 替换 `LocalCommunityRepository`，页面与 provider 不动。
