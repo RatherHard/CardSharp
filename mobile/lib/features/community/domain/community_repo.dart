@@ -15,11 +15,13 @@ class CommunityRepo {
     required this.version,
     required this.createdAt,
     required this.updatedAt,
+    this.sourceDeckId,
     this.forkedFromRepoId,
     this.forkedFromVersion,
     this.starCount = 0,
     this.downloadCount = 0,
     this.forkCount = 0,
+    this.starredByMe = false,
   });
 
   final String id;
@@ -47,6 +49,9 @@ class CommunityRepo {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// 发布来源的本地卡片集 id；下载/fork 后绑定，用于「推送更新」找回本地集。
+  final String? sourceDeckId;
+
   /// fork 来源仓库 id；`null` 表示这是原创仓库。
   final String? forkedFromRepoId;
 
@@ -56,6 +61,30 @@ class CommunityRepo {
   final int downloadCount;
   final int forkCount;
 
+  /// 当前登录用户是否已 star 这个仓库（关系表里存在 kind=star 的行）。
+  final bool starredByMe;
+
   /// 是否是当前登录用户发布的仓库（广场里自己的仓库不对自己显示 star 按钮）。
   bool isOwnedBy(String? userId) => userId != null && userId == authorId;
+
+  /// 只用于 star 的乐观更新：先改计数与图标，失败时整体回滚。
+  CommunityRepo copyWith({int? starCount, bool? starredByMe}) => CommunityRepo(
+    id: id,
+    authorId: authorId,
+    authorName: authorName,
+    title: title,
+    description: description,
+    color: color,
+    cardCount: cardCount,
+    version: version,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    sourceDeckId: sourceDeckId,
+    forkedFromRepoId: forkedFromRepoId,
+    forkedFromVersion: forkedFromVersion,
+    starCount: starCount ?? this.starCount,
+    downloadCount: downloadCount,
+    forkCount: forkCount,
+    starredByMe: starredByMe ?? this.starredByMe,
+  );
 }

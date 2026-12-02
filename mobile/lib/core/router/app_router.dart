@@ -7,8 +7,10 @@ import '../../features/auth/domain/auth_state.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/cards/presentation/card_page.dart';
 import '../../features/community/presentation/community_plaza_page.dart';
+import '../../features/community/presentation/community_repo_detail_page.dart';
+import '../../features/community/presentation/my_community_page.dart';
 import '../../features/decks/presentation/deck_detail_page.dart';
-import '../../features/decks/presentation/shelf_page.dart';
+import '../../features/decks/presentation/decks_home_view.dart';
 import '../../features/review/presentation/review_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/presentation/home_shell.dart';
@@ -42,6 +44,13 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     },
     routes: <RouteBase>[
       GoRoute(path: kLoginPath, name: 'login', builder: (_, _) => const LoginPage()),
+      // 社区仓库详情：顶层全屏路由，不保留底部导航（决策 §四）。
+      GoRoute(
+        path: '/repo/:repoId',
+        name: 'community-repo',
+        builder: (_, GoRouterState state) =>
+            CommunityRepoDetailPage(repoId: state.pathParameters['repoId']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (
           BuildContext context,
@@ -55,7 +64,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
               GoRoute(
                 path: '/',
                 name: 'home',
-                builder: (_, _) => const ShelfPage(),
+                builder: (_, _) => const DecksHomeView(),
                 routes: <RouteBase>[
                   GoRoute(
                     path: 'deck/:id',
@@ -81,6 +90,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ],
                   ),
+                  GoRoute(path: 'mine', name: 'mine', builder: (_, _) => const MyCommunityPage()),
                   GoRoute(
                     path: 'settings',
                     name: 'settings',

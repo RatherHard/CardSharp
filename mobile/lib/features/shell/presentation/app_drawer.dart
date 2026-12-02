@@ -90,6 +90,19 @@ class AppDrawer extends ConsumerWidget {
                   ),
                   SizedBox(height: narrow ? 4 : 6),
                   _DrawerItem(
+                    itemKey: const ValueKey<String>('drawer_my_community_button'),
+                    icon: Icons.folder_shared_outlined,
+                    label: AppStrings.drawerMyCommunity,
+                    style: itemStyle,
+                    iconSize: narrow ? 20 : 24,
+                    gap: narrow ? 8 : 10,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      context.push('/mine');
+                    },
+                  ),
+                  SizedBox(height: narrow ? 4 : 6),
+                  _DrawerItem(
                     itemKey: const ValueKey<String>('drawer_settings_button'),
                     icon: Icons.settings_outlined,
                     label: AppStrings.settings,

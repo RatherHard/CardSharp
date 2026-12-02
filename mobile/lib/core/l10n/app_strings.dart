@@ -1,3 +1,5 @@
+part 'app_strings_community.dart';
+
 /// 全局文案（本期只有中文，单语言）。
 ///
 /// 为什么集中在这里：
@@ -23,6 +25,7 @@ abstract final class AppStrings {
   static const String actionDelete = '删除';
   static const String actionRetry = '重试';
   static const String actionClear = '清空';
+  static const String actionConfirm = '确定';
 
   // ---------------------------------------------------------------- 导航
   static const String tabDecks = '卡片';
@@ -50,6 +53,7 @@ abstract final class AppStrings {
   static const String drawerGuestName = '请登录';
   static const String drawerSignOut = '退出登录';
   static const String drawerTrash = '回收站';
+  static const String drawerMyCommunity = '我的社区';
 
   // ---------------------------------------------------------------- 书架
   static const String shelfMenuTooltip = '侧栏';
@@ -59,22 +63,6 @@ abstract final class AppStrings {
   static const String shelfLoadErrorTitle = '卡片集加载失败';
   static const String shelfCreateFailed = '新建卡片集失败，请重试';
   static const String shelfDeleteFailed = '删除卡片集失败，请重试';
-
-  // ---------------------------------------------------------------- 社区
-  static const String communityEmptyTitle = '社区还没有仓库';
-  static const String communityEmptySubtitle = '把卡片集发布到社区后，这里会显示公开仓库';
-  static const String communityLoadErrorTitle = '社区加载失败';
-  static const String communityLoadErrorRetry = '点此重试';
-  static const String communityRepoNoDescription = '这个仓库还没有简介';
-  static const String communityDetailComingSoon = '仓库详情即将上线';
-
-  /// 仓库条目的一行元信息：作者 + 卡片数，例如「community-test1 · 3 张卡片」。
-  static String communityRepoMeta(String author, int cardCount) =>
-      '$author · ${deckCardCount(cardCount)}';
-
-  /// 仓库条目的社交计数，例如「收藏 2 · 下载 1 · Fork 0」。
-  static String communityRepoStats(int stars, int downloads, int forks) =>
-      '收藏 $stars · 下载 $downloads · Fork $forks';
 
   // ---------------------------------------------------------------- 卡片集
   static const String createDeckFieldHint = '例如：高等数学·极限';

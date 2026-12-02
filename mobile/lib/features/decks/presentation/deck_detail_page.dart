@@ -8,6 +8,9 @@ import '../../../core/l10n/app_strings.dart';
 import '../../../core/network/api_error.dart';
 import '../../cards/application/cards_controller.dart';
 import '../../cards/domain/card.dart';
+import '../../community/application/community_providers.dart';
+import '../../community/domain/community_repo.dart';
+import '../../community/domain/community_repository.dart';
 import '../../search/application/search_controller.dart';
 import '../../search/domain/search_limits.dart';
 import '../../search/domain/search_results.dart';
@@ -111,6 +114,10 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       _ => const <Card>[],
     };
     final bool searching = _searchKeyword.trim().isNotEmpty;
+    // 已发布到社区的同一卡片集：按钮在「发布到社区 / 推送更新」之间切换。
+    final CommunityRepo? publishedRepo = ref
+        .watch(publishedRepoForDeckProvider(widget.deckId))
+        .value;
 
     return Scaffold(
       appBar: AppBar(
@@ -138,7 +145,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
             ),
           ),
         ),
-        actions: _buildActions(deck, cards),
+        actions: _buildActions(deck, cards, publishedRepo),
       ),
       body: SafeArea(
         top: false,
@@ -195,7 +202,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         );
   }
 
-  List<Widget> _buildActions(Deck? deck, List<Card> cards) {
+  List<Widget> _buildActions(Deck? deck, List<Card> cards, CommunityRepo? publishedRepo) {
     if (deck == null) {
       return const <Widget>[];
     }
@@ -214,6 +221,18 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       ];
     }
     return <Widget>[
+      // 社区入口：未发布时发布、已发布后推送更新（决策 D3/D11）。
+      // 用图标按钮：AppBar 里还要放搜索框，两个文字按钮已经占满右侧。
+      IconButton(
+        key: const ValueKey<String>('deck_community_action'),
+        tooltip: publishedRepo == null
+            ? AppStringsCommunity.communityPublishAction
+            : AppStringsCommunity.communityPushAction,
+        onPressed: publishedRepo == null
+            ? () => _publishToCommunity(deck, cards)
+            : () => _pushToCommunity(deck, cards, publishedRepo),
+        icon: Icon(publishedRepo == null ? Icons.public : Icons.cloud_upload_outlined),
+      ),
       // 图片导入入口放在「多选」旁边。本期只导入封面：后端 `decks` 契约里没有封面图
       // 字段，图片先由 `FileDeckCoverService` 存在本机；接入后端时换成服务端上传即可，
       // 这一层只依赖 `DeckCoverService` 端口，页面不用改。
@@ -303,6 +322,101 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// 把当前卡片集发布成社区仓库（只写共享库快照，不动本地数据）。
+  Future<void> _publishToCommunity(Deck deck, List<Card> cards) async {
+    final String? userId = ref.read(communityUserIdProvider);
+    if (userId == null) {
+      return;
+    }
+    final bool confirmed = await _confirmCommunity(
+      title: AppStringsCommunity.communityPublishTitle,
+      message: AppStringsCommunity.communityPublishConfirm(deck.title),
+    );
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await ref.read(publishRepoUseCaseProvider)(
+        authorId: userId,
+        authorName: userId,
+        deck: deck,
+        cards: cards,
+      );
+      ref.invalidate(publishedRepoForDeckProvider(widget.deckId));
+      ref.invalidate(communityPlazaControllerProvider);
+      ref.invalidate(mineOwnReposProvider);
+      _showMessage(AppStringsCommunity.communityPublishSuccess);
+    } on CommunityException catch (error) {
+      _showMessage(
+        error.failure == CommunityFailure.alreadyPublished
+            ? AppStringsCommunity.communityAlreadyPublished
+            : AppStringsCommunity.communityPublishFailed,
+      );
+    } on Object {
+      _showMessage(AppStringsCommunity.communityPublishFailed);
+    }
+  }
+
+  /// 把本地改动推送到已发布的社区仓库（版本 +1）。
+  Future<void> _pushToCommunity(Deck deck, List<Card> cards, CommunityRepo repo) async {
+    final String? userId = ref.read(communityUserIdProvider);
+    if (userId == null) {
+      return;
+    }
+    final bool confirmed = await _confirmCommunity(
+      title: AppStringsCommunity.communityPushTitle,
+      message: AppStringsCommunity.communityPushConfirm(deck.title),
+    );
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await ref.read(pushRepoUseCaseProvider)(
+        repoId: repo.id,
+        authorId: userId,
+        deck: deck,
+        cards: cards,
+      );
+      ref.invalidate(publishedRepoForDeckProvider(widget.deckId));
+      ref.invalidate(communityRepoDetailProvider(repo.id));
+      ref.invalidate(communityRepoCardsProvider(repo.id));
+      ref.invalidate(communityPlazaControllerProvider);
+      ref.invalidate(mineOwnReposProvider);
+      _showMessage(AppStringsCommunity.communityPushSuccess);
+    } on CommunityException catch (error) {
+      _showMessage(
+        error.failure == CommunityFailure.notAuthor
+            ? AppStringsCommunity.communityOwnRepoHint
+            : AppStringsCommunity.communityPushFailed,
+      );
+    } on Object {
+      _showMessage(AppStringsCommunity.communityPushFailed);
+    }
+  }
+
+  Future<bool> _confirmCommunity({required String title, required String message}) async {
+    final bool? result = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: <Widget>[
+          TextButton(
+            key: const ValueKey<String>('deck_community_confirm_cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(AppStrings.actionCancel),
+          ),
+          FilledButton(
+            key: const ValueKey<String>('deck_community_confirm_ok'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(AppStrings.actionConfirm),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
   }
 
   /// 选一张本地图片作为该卡片集的封面。
