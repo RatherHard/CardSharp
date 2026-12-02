@@ -40,7 +40,7 @@ void main() {
     expect(find.text('我的社区'), findsNothing);
   });
 
-  testWidgets('左滑进入我的社区，三段 Tab 出现', (WidgetTester tester) async {
+  testWidgets('左滑进入我的社区，两段列表用滑动切换', (WidgetTester tester) async {
     await pumpHome(tester);
 
     await tester.fling(
@@ -51,8 +51,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey<String>('mine_tab_repos')), findsOneWidget);
+
+    await tester.fling(
+      find.byKey(const ValueKey<String>('mine_segments')),
+      const Offset(-600, 0),
+      1200,
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('mine_tab_stars')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('mine_back_to_shelf')), findsOneWidget);
   });
 
   testWidgets('点「我的社区」页码点切回书架', (WidgetTester tester) async {
