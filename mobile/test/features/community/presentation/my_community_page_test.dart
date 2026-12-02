@@ -40,18 +40,8 @@ Future<void> _pumpMine(WidgetTester tester, FakeCommunityRepository repository) 
   await tester.pumpAndSettle();
 }
 
-/// 「我的社区」内容页是横向 PageView：左滑切到下一段。
-Future<void> _swipeNext(WidgetTester tester) async {
-  await tester.fling(
-    find.byKey(const ValueKey<String>('mine_segments')),
-    const Offset(-600, 0),
-    1200,
-  );
-  await tester.pumpAndSettle();
-}
-
 void main() {
-  testWidgets('我的社区两段分别展示我的仓库 / 我 Star 的，滑动切换', (WidgetTester tester) async {
+  testWidgets('我的社区两段分别展示我的仓库 / 我 Star 的', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -66,15 +56,12 @@ void main() {
     await _pumpMine(tester, repository);
 
     // 默认第一段：我发布的仓库；别人的仓库不在这里。
-    expect(find.byKey(const ValueKey<String>('mine_tab_repos')), findsOneWidget);
     expect(find.text('我发布的仓库'), findsOneWidget);
     expect(find.text('我收藏的仓库'), findsNothing);
 
-    // 左滑切到「我 Star 的」，且顶部不再有标题栏 / TabBar。
-    await _swipeNext(tester);
-    expect(find.byKey(const ValueKey<String>('mine_tab_stars')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('mine_tab_stars')));
+    await tester.pumpAndSettle();
     expect(find.text('我收藏的仓库'), findsOneWidget);
-    expect(find.text('我的社区'), findsNothing);
   });
 
   testWidgets('两段为空时各自显示空态', (WidgetTester tester) async {
@@ -83,7 +70,8 @@ void main() {
 
     expect(find.text('还没有发布过仓库'), findsOneWidget);
 
-    await _swipeNext(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('mine_tab_stars')));
+    await tester.pumpAndSettle();
     expect(find.text('还没有 Star 过仓库'), findsOneWidget);
   });
 }

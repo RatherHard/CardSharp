@@ -8,7 +8,7 @@ import '../domain/community_repo.dart';
 import 'widgets/community_repo_row.dart';
 import 'widgets/community_state_views.dart';
 
-/// 「我的社区」：我的仓库 / 我 Star 的 两段列表，左右滑动切换。
+/// 「我的社区」：我的仓库 / 我 Star 的 两段列表。
 ///
 /// 两处入口共用同一份内容：卡片页左滑（[MyCommunityBody] 内嵌，不建 Scaffold）
 /// 与侧栏「我的」（[MyCommunityPage] 独立路由）。
@@ -29,35 +29,85 @@ class MyCommunityPage extends StatelessWidget {
   }
 }
 
-/// 「我的社区」内容主体。
-///
-/// 内嵌（卡片页左滑）时不画标题栏和 TabBar：左右滑动在「我的仓库 / 我 Star 的」
-/// 两段之间切换，回到书架靠外层左滑页。
+/// 「我的社区」内容主体；[asRoute] 为 false 时带「返回书架 / 侧栏」头，用于左滑页。
 class MyCommunityBody extends ConsumerWidget {
-  const MyCommunityBody({super.key, this.asRoute = false});
+  const MyCommunityBody({super.key, this.asRoute = false, this.onBackToShelf});
 
   final bool asRoute;
+  final VoidCallback? onBackToShelf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return PageView(
-      key: const ValueKey<String>('mine_segments'),
-      children: <Widget>[
-        KeyedSubtree(
-          key: const ValueKey<String>('mine_tab_repos'),
-          child: _RepoListTab(
-            provider: mineOwnReposProvider,
-            emptyTitle: AppStringsCommunity.communityMineEmptyOwn,
+    final ThemeData theme = Theme.of(context);
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: <Widget>[
+          if (!asRoute) _EmbeddedHeader(onBackToShelf: onBackToShelf),
+          Material(
+            color: theme.colorScheme.surface,
+            child: const TabBar(
+              tabs: <Widget>[
+                Tab(
+                  key: ValueKey<String>('mine_tab_repos'),
+                  text: AppStringsCommunity.communityMineTabOwn,
+                ),
+                Tab(
+                  key: ValueKey<String>('mine_tab_stars'),
+                  text: AppStringsCommunity.communityMineTabStars,
+                ),
+              ],
+            ),
           ),
-        ),
-        KeyedSubtree(
-          key: const ValueKey<String>('mine_tab_stars'),
-          child: _RepoListTab(
-            provider: mineStarReposProvider,
-            emptyTitle: AppStringsCommunity.communityMineEmptyStars,
+          Expanded(
+            child: TabBarView(
+              children: <Widget>[
+                _RepoListTab(
+                  provider: mineOwnReposProvider,
+                  emptyTitle: AppStringsCommunity.communityMineEmptyOwn,
+                ),
+                _RepoListTab(
+                  provider: mineStarReposProvider,
+                  emptyTitle: AppStringsCommunity.communityMineEmptyStars,
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
+    );
+  }
+}
+
+class _EmbeddedHeader extends StatelessWidget {
+  const _EmbeddedHeader({required this.onBackToShelf});
+
+  final VoidCallback? onBackToShelf;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      child: Row(
+        children: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('mine_back_to_shelf'),
+            tooltip: AppStringsCommunity.communityMineBackToShelf,
+            onPressed: onBackToShelf,
+            icon: const Icon(Icons.arrow_back),
+          ),
+          Expanded(
+            child: Text(AppStringsCommunity.communityMineTitle, style: theme.textTheme.titleMedium),
+          ),
+          IconButton(
+            key: const ValueKey<String>('mine_drawer_button'),
+            tooltip: AppStringsCommunity.communityMineMenuTooltip,
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: const Icon(Icons.menu),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -74,7 +74,7 @@ class _DecksHomeViewState extends ConsumerState<DecksHomeView> {
               _KeepAlivePage(
                 child: ShelfPage(onOpenDrawer: () => Scaffold.of(context).openDrawer()),
               ),
-              const _KeepAlivePage(child: MyCommunityBody()),
+              _KeepAlivePage(child: MyCommunityBody(onBackToShelf: () => _goTo(0))),
             ],
           ),
         ),
