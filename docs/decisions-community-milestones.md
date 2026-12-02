@@ -100,6 +100,7 @@
 - 文案：`app_strings_community.dart` 新增 `communityStatusLocalDeckMissing = '本地卡片集已删除'`。
 - 测试：`test/features/community/presentation/my_repos_page_test.dart` 增断言（状态行文案、`repo_status_repo-own` Key、「本地卡片集已删除」用例），并补 deck/card 仓储 override；全量 **283 例**通过，format / analyze 干净。
 - 实机（emulator-5554）：侧栏 → 我的仓库，两条仓库都显示 `已上传到社区 · v1`（截图 `14-my-repos-with-status.png`）。
+- 随后维护者要求「点开仓库后的页面也要同步」：`cardsharp/mobile/lib/features/community/presentation/community_repo_detail_page.dart` 对自己的仓库在简介下方加同样的状态行（Key `repo_detail_status`）——`已上传到社区 · vN`，源卡片集已删时显示 `本地卡片集已删除`；他人仓库不显示（作者/版本已在头部与卡片列表旁）。测试 `community_repo_detail_page_test.dart` 增 1 例（7 例），实机截 `15-repo-detail-status.png`。
 
 ### 待做
 
