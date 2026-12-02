@@ -52,7 +52,7 @@ Future<ProviderContainer> _pumpPlaza(
 }
 
 void main() {
-  testWidgets('广场以网格列出仓库：标题、作者/卡数、社交计数', (WidgetTester tester) async {
+  testWidgets('广场以列表列出仓库：标题、简介、作者/卡数、社交计数', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -71,6 +71,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('community_repo_list')), findsOneWidget);
     expect(find.text('N2 核心词汇 · 环境篇'), findsOneWidget);
     expect(find.text('N2 核心词汇 · 职场篇'), findsOneWidget);
+    expect(find.text('环境话题的常见词汇。'), findsNWidgets(2));
     expect(find.text('community-test1 · 3 张卡片'), findsOneWidget);
     expect(find.text('收藏 0 · 下载 0 · Fork 0'), findsNWidgets(2));
     expect(find.byKey(const ValueKey<String>('community_repo_repo-1')), findsOneWidget);

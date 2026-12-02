@@ -5,14 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../application/community_providers.dart';
 import '../domain/community_repo.dart';
-import 'widgets/community_repo_card.dart';
+import 'widgets/community_plaza_row.dart';
 import 'widgets/community_search_ball.dart';
 import 'widgets/community_state_views.dart';
 
 /// 社区广场（底部 Tab 3）：浏览所有公开仓库，进入详情做 star / 下载 / Fork。
 ///
 /// 列表本身只管「展示 + 触底加载」，写操作都在详情页做（决策 §四：详情页是
-/// 唯一操作入口）；这张网格只保留最轻的 star 快捷按钮。
+/// 唯一操作入口）；每条只保留最轻的 star 快捷按钮。
 class CommunityPlazaPage extends ConsumerWidget {
   const CommunityPlazaPage({super.key});
 
@@ -36,7 +36,7 @@ class CommunityPlazaPage extends ConsumerWidget {
                     AsyncData<CommunityRepoListState>(:final CommunityRepoListState value) =>
                       value.repos.isEmpty
                           ? const _EmptyPlaza()
-                          : _PlazaGrid(
+                          : _PlazaList(
                               state: value,
                               userId: userId,
                               onLoadMore: () =>
@@ -79,8 +79,8 @@ class CommunityPlazaPage extends ConsumerWidget {
   }
 }
 
-class _PlazaGrid extends StatelessWidget {
-  const _PlazaGrid({
+class _PlazaList extends StatelessWidget {
+  const _PlazaList({
     required this.state,
     required this.userId,
     required this.onLoadMore,
@@ -105,19 +105,14 @@ class _PlazaGrid extends StatelessWidget {
         }
         return false;
       },
-      child: GridView.builder(
+      child: ListView.separated(
         key: const ValueKey<String>('community_repo_list'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.72,
-        ),
         itemCount: state.repos.length,
+        separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 10),
         itemBuilder: (BuildContext context, int index) {
           final CommunityRepo repo = state.repos[index];
-          return CommunityRepoCard(
+          return CommunityPlazaRow(
             repo: repo,
             isOwn: repo.isOwnedBy(userId),
             onTap: () => context.push<void>('/repo/${repo.id}'),
