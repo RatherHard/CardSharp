@@ -1,4 +1,5 @@
 import 'package:cardsharp/core/di/repository_providers.dart';
+import 'package:cardsharp/core/l10n/app_strings.dart';
 import 'package:cardsharp/core/theme/app_theme.dart';
 import 'package:cardsharp/features/cards/data/fake_card_repository.dart';
 import 'package:cardsharp/features/community/application/community_providers.dart';
@@ -55,7 +56,7 @@ void main() {
     await pumpHome(tester);
 
     expect(find.byKey(const ValueKey<String>('decks_home_pager')), findsOneWidget);
-    expect(find.text('搜索卡片集和卡片'), findsOneWidget);
+    expect(find.text(AppStrings.searchHint), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('favorites_list')), findsNothing);
   });
 
@@ -101,6 +102,6 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('decks_pager_shelf')));
     await tester.pumpAndSettle();
-    expect(find.text('搜索卡片集和卡片'), findsOneWidget);
+    expect(find.text(AppStrings.searchHint), findsOneWidget);
   });
 }

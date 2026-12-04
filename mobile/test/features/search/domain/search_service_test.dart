@@ -1,4 +1,4 @@
-﻿import 'package:cardsharp/features/search/domain/search_hit.dart';
+import 'package:cardsharp/features/search/domain/search_hit.dart';
 import 'package:cardsharp/features/search/domain/search_service.dart';
 import 'package:cardsharp/features/search/domain/search_source.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -178,6 +178,30 @@ void main() {
     test('空文本或空关键词返回空', () {
       expect(SearchService.findAll('', 'a'), isEmpty);
       expect(SearchService.findAll('abc', ''), isEmpty);
+    });
+  });
+
+  group('文件夹搜索', () {
+    test('按名字命中并给出一段命中区间', () {
+      const SearchService service = SearchService();
+      final SearchOutcome<FolderSearchHit> outcome = service.searchFolders(<FolderSource>[
+        const FolderSource(id: 'f1', name: '考研政治'),
+        const FolderSource(id: 'f2', name: '英语'),
+      ], '政治');
+
+      expect(outcome.hits.single.folderId, 'f1');
+      expect(outcome.hits.single.nameRanges.single.start, 2);
+      expect(outcome.totalMatches, 1);
+    });
+
+    test('空关键词不返回文件夹', () {
+      const SearchService service = SearchService();
+      expect(
+        service.searchFolders(<FolderSource>[
+          const FolderSource(id: 'f1', name: '考研政治'),
+        ], '  ').hits,
+        isEmpty,
+      );
     });
   });
 }

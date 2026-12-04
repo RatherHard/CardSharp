@@ -10,6 +10,8 @@ import 'package:cardsharp/features/search/domain/search_results.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/fake_folder_repository.dart';
+
 /// 搜索的状态与结果：状态机的有效/无效输入，以及「从假仓储读数据再匹配」的整条链路。
 void main() {
   ProviderContainer buildContainer() {
@@ -32,6 +34,7 @@ void main() {
     final ProviderContainer container = ProviderContainer(
       overrides: [
         cardRepositoryProvider.overrideWithValue(cards),
+        folderRepositoryProvider.overrideWithValue(FakeFolderRepository()),
         deckRepositoryProvider.overrideWithValue(
           FakeDeckRepository(const <Deck>[
             Deck(id: 'd1', title: '奶蛙家族图鉴', description: '按外形认角色'),

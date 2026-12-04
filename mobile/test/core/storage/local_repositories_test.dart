@@ -388,8 +388,9 @@ void main() {
     final LocalDeckRepository decks = LocalDeckRepository(db);
     final Deck old = await decks.createDeck(title: '升级前建的集');
 
-    // 把库降级成 v2 形状：删掉 v3 才有的列，再把 user_version 改回 2。
+    // 把库降级成 v2 形状：删掉 v3/v5 才有的列，再把 user_version 改回 2。
     await db.customStatement('ALTER TABLE local_decks DROP COLUMN source_key');
+    await db.customStatement('ALTER TABLE local_decks DROP COLUMN sort_order');
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();
 
