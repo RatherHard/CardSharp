@@ -119,4 +119,16 @@ abstract interface class DeckRepository {
   /// 只对「在回收站里」的卡片集生效：集本身连同 `deletedWithDeck == id` 的卡片
   /// 一起从库里抹掉；不在回收站或不存在时什么都不做（幂等）。
   Future<void> purgeDeck(String id);
+
+  /// 保存拖动后的先后顺序。
+  ///
+  /// [orderedIds] 按界面上的先后给出（第一个排最前），实现方写入排序号，
+  /// 之后 [fetchDecks] 就按这个顺序返回。只影响传进来的这些卡片集。
+  Future<void> saveDeckOrder(List<String> orderedIds);
+
+  /// 把卡片集移到某个文件夹；[folderId] 为 null 表示移回首页（未分类）。
+  ///
+  /// 移过去排在目标位置末尾，不插到中间打乱人家原来的顺序。
+  /// 目标卡片集不存在（或已在回收站）时抛 [DeckException]（failure = [DeckFailure.notFound]）。
+  Future<void> moveDeckToFolder(String deckId, String? folderId);
 }

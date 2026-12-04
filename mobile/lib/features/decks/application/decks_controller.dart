@@ -10,6 +10,8 @@ import 'use_cases/create_deck_use_case.dart';
 import 'use_cases/delete_deck_use_case.dart';
 import 'use_cases/fetch_decks_use_case.dart';
 import 'use_cases/import_deck_use_case.dart';
+import 'use_cases/move_deck_to_folder_use_case.dart';
+import 'use_cases/reorder_decks_use_case.dart';
 import 'use_cases/restore_deck_use_case.dart';
 import 'use_cases/update_deck_use_case.dart';
 
@@ -29,6 +31,12 @@ final restoreDeckUseCaseProvider = Provider<RestoreDeckUseCase>(
 );
 final updateDeckUseCaseProvider = Provider<UpdateDeckUseCase>(
   (Ref ref) => UpdateDeckUseCase(ref.watch(deckRepositoryProvider)),
+);
+final reorderDecksUseCaseProvider = Provider<ReorderDecksUseCase>(
+  (Ref ref) => ReorderDecksUseCase(ref.watch(deckRepositoryProvider)),
+);
+final moveDeckToFolderUseCaseProvider = Provider<MoveDeckToFolderUseCase>(
+  (Ref ref) => MoveDeckToFolderUseCase(ref.watch(deckRepositoryProvider)),
 );
 
 /// 导入用例需要同时用到卡片仓储，属于应用层编排（组合两个 feature 的 domain 接口）。
@@ -115,6 +123,29 @@ class DecksController extends AsyncNotifier<DeckListState> {
         .call(id, title: title, description: description, color: color);
     await _reload();
     return updated;
+  }
+
+  /// 保存拖动后的顺序，然后整体重拉：顺序以数据源为准，界面不自己留一份。
+  Future<void> reorder(List<String> orderedIds) async {
+    await ref.read(reorderDecksUseCaseProvider).call(orderedIds);
+    await _reload();
+  }
+
+  /// 把卡片集移进文件夹 / 移回首页（[folderId] 为 null），然后整体重拉。
+  Future<void> moveToFolder(String deckId, String? folderId) async {
+    await ref.read(moveDeckToFolderUseCaseProvider).call(deckId, folderId);
+    await _reload();
+  }
+
+  /// 批量移进同一个文件夹（多选后「移动到文件夹」）。
+  ///
+  /// 逐条调用、最后统一重拉：条数不多，换来的是「哪条失败都能定位」。
+  Future<void> moveManyToFolder(Iterable<String> deckIds, String folderId) async {
+    final MoveDeckToFolderUseCase useCase = ref.read(moveDeckToFolderUseCaseProvider);
+    for (final String id in deckIds) {
+      await useCase.call(id, folderId);
+    }
+    await _reload();
   }
 
   Future<void> _reload() async {

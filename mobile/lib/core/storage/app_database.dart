@@ -18,6 +18,12 @@ class LocalDecks extends Table {
 
   /// 本地新建时间（毫秒），用于保持列表顺序；接后端后改用服务端 `created_at`。
   IntColumn get createdAt => integer()();
+
+  /// 用户拖动排序的结果（越小越靠前）。
+  ///
+  /// 默认 0：老数据全是 0，排序时按 `createdAt` 兜底，所以没拖动过的人看到的顺序不变。
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
   IntColumn get updatedAt => integer()();
 
   /// 软删除（`docs/02` FR-2.5 回收站）；非空表示已删除。
@@ -79,10 +85,31 @@ class LocalSeedDeck {
   final List<String> cards;
 }
 
+/// 文件夹（卡片集的上层组织方式，单层无嵌套，`docs/02` FR-2.1）。
+///
+/// 只存名字与排序：图标颜色由前端随机纯色绘制（`decisions-folders.md` F5）。
+class LocalFolders extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  /// 删除文件夹时，原本属于它的卡片集 id（JSON 数组）。
+  ///
+  /// 删除时这些卡片集的 `folder_id` 会置空（回到首页），恢复文件夹时再按这份清单
+  /// 还回去——这样「删除内容移回首页」与「恢复时一起回来」两条要求能同时成立。
+  TextColumn get trashedDeckIds => text().withDefault(const Constant('[]'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
+
 /// 本地缓存数据库。
 ///
 /// 只存「服务端数据的副本」，不存排程结果、不计算 `due_at`（ADR-004 / ADR-006）。
-@DriftDatabase(tables: <Type>[LocalDecks, LocalCards])
+@DriftDatabase(tables: <Type>[LocalDecks, LocalCards, LocalFolders])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e, {this.seed = const <LocalSeedDeck>[]});
 
@@ -90,7 +117,7 @@ class AppDatabase extends _$AppDatabase {
   final List<LocalSeedDeck> seed;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,6 +134,14 @@ class AppDatabase extends _$AppDatabase {
       // v2 → v3：卡片集增加权威编号。老卡片集都是用户自己建的，没有编号，补空列即可。
       if (from < 3) {
         await m.addColumn(localDecks, localDecks.sourceKey);
+      }
+      // v3 → v4：新增文件夹表。老库没有文件夹，建空表即可，卡片集保持未分类。
+      if (from < 4) {
+        await m.createTable(localFolders);
+      }
+      // v4 → v5：卡片集增加拖动排序号。老数据补 0，排序再按创建时间兜底，顺序不变。
+      if (from < 5) {
+        await m.addColumn(localDecks, localDecks.sortOrder);
       }
     },
   );

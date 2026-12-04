@@ -28,6 +28,8 @@ class LocalDeckRepository implements DeckRepository {
         await (_db.select(_db.localDecks)
               ..where((LocalDecks t) => t.deletedAt.isNull())
               ..orderBy(<OrderingTerm Function(LocalDecks)>[
+                // 拖动过的按排序号；没拖动过的全是 0，再按创建时间，顺序跟以前一样。
+                (LocalDecks t) => OrderingTerm.asc(t.sortOrder),
                 (LocalDecks t) => OrderingTerm.asc(t.createdAt),
               ])
               ..limit(limit, offset: offset))
@@ -76,6 +78,8 @@ class LocalDeckRepository implements DeckRepository {
       config: jsonEncode(config),
       stats: '{}',
       createdAt: now,
+      // 新卡片集排在首页末尾：排序号 = 现有最大值 + 1。
+      sortOrder: await _nextSortOrder(null),
       updatedAt: now,
       sourceKey: sourceKey,
     );
@@ -118,6 +122,7 @@ class LocalDeckRepository implements DeckRepository {
         config: row.config,
         stats: row.stats,
         createdAt: row.createdAt,
+        sortOrder: row.sortOrder,
         updatedAt: row.updatedAt,
         sourceKey: row.sourceKey,
       ),
@@ -167,6 +172,7 @@ class LocalDeckRepository implements DeckRepository {
         config: encodedConfig,
         stats: row.stats,
         createdAt: row.createdAt,
+        sortOrder: row.sortOrder,
         updatedAt: now,
         sourceKey: row.sourceKey,
       ),
@@ -285,10 +291,6 @@ class LocalDeckRepository implements DeckRepository {
     });
   }
 
-  Future<LocalDeck?> _find(String id) => (_db.select(
-    _db.localDecks,
-  )..where((LocalDecks t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
-
   @override
   Future<void> purgeDeck(String id) async {
     // 只允许从回收站里永久删除：不在回收站（或根本不存在）就当无事发生。
@@ -305,6 +307,61 @@ class LocalDeckRepository implements DeckRepository {
       )..where((LocalCards t) => t.deletedWithDeck.equals(id))).go();
       await (_db.delete(_db.localDecks)..where((LocalDecks t) => t.id.equals(id))).go();
     });
+  }
+
+  @override
+  Future<void> saveDeckOrder(List<String> orderedIds) async {
+    if (orderedIds.isEmpty) {
+      return;
+    }
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    // 一个事务里写完：中途失败不会留下「一半新顺序、一半旧顺序」的列表。
+    await _db.transaction(() async {
+      for (int index = 0; index < orderedIds.length; index++) {
+        await (_db.update(_db.localDecks)..where((LocalDecks t) => t.id.equals(orderedIds[index])))
+            .write(LocalDecksCompanion(sortOrder: Value<int>(index), updatedAt: Value<int>(now)));
+      }
+    });
+  }
+
+  @override
+  Future<void> moveDeckToFolder(String deckId, String? folderId) async {
+    final LocalDeck? row = await _find(deckId);
+    if (row == null) {
+      throw const DeckException(DeckFailure.notFound);
+    }
+    if (row.folderId == folderId) {
+      return;
+    }
+    await (_db.update(_db.localDecks)..where((LocalDecks t) => t.id.equals(deckId))).write(
+      LocalDecksCompanion(
+        folderId: Value<String?>(folderId),
+        // 排到目标位置的末尾，不插到中间打乱别人原来的顺序。
+        sortOrder: Value<int>(await _nextSortOrder(folderId)),
+        updatedAt: Value<int>(DateTime.now().millisecondsSinceEpoch),
+      ),
+    );
+  }
+
+  Future<LocalDeck?> _find(String id) => (_db.select(
+    _db.localDecks,
+  )..where((LocalDecks t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+
+  /// 「属于这个归属」的条件：null 表示首页未分类，其余是文件夹 id。
+  Expression<bool> _scopeOf(String? folderId) => folderId == null
+      ? _db.localDecks.folderId.isNull()
+      : _db.localDecks.folderId.equals(folderId);
+
+  /// 目标归属里下一个可用的排序号（没有卡片集时为 0）。
+  Future<int> _nextSortOrder(String? folderId) async {
+    final Expression<int> maxExpr = _db.localDecks.sortOrder.max();
+    final int? max =
+        (await (_db.selectOnly(_db.localDecks)
+                  ..addColumns(<Expression<Object>>[maxExpr])
+                  ..where(_scopeOf(folderId) & _db.localDecks.deletedAt.isNull()))
+                .getSingle())
+            .read(maxExpr);
+    return (max ?? -1) + 1;
   }
 
   Future<Deck> _toDeck(LocalDeck row) async {

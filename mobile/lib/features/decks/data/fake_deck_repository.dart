@@ -28,6 +28,13 @@ class FakeDeckRepository implements DeckRepository {
   final List<Deck> _decks;
   int _nextId;
 
+  /// 置 true 后 moveDeckToFolder 抛错，用来验「移进文件夹失败」的提示。
+  bool failMoveToFolder = false;
+
+  /// 当前内存里的卡片集快照（只读）。只给测试用：
+  /// 例如文件夹删除时「这个文件夹里有哪些卡片集」需要它。
+  List<Deck> get decksSnapshot => List<Deck>.unmodifiable(_decks);
+
   /// 卡片集 id → 权威编号。`Deck` 本身不带这个字段（服务端还没有这个列），
   /// 假实现单独记一份，语义与 `LocalDecks.sourceKey` 一致。
   final Map<String, String> _sourceKeys = <String, String>{};
@@ -219,6 +226,37 @@ class FakeDeckRepository implements DeckRepository {
     }
     _sourceKeys.remove(id);
     onPurged?.call(id);
+  }
+
+  @override
+  Future<void> saveDeckOrder(List<String> orderedIds) async {
+    // 假实现直接用内存列表的顺序当真相：按给定顺序排到前面，没提到的保持相对次序。
+    final Map<String, Deck> byId = <String, Deck>{for (final Deck deck in _decks) deck.id: deck};
+    final List<Deck> reordered = <Deck>[];
+    for (final String id in orderedIds) {
+      final Deck? deck = byId.remove(id);
+      if (deck != null) {
+        reordered.add(deck);
+      }
+    }
+    reordered.addAll(byId.values);
+    _decks
+      ..clear()
+      ..addAll(reordered);
+  }
+
+  @override
+  Future<void> moveDeckToFolder(String deckId, String? folderId) async {
+    if (failMoveToFolder) {
+      throw StateError('moveDeckToFolder 失败（测试）');
+    }
+    final int index = _decks.indexWhere((Deck deck) => deck.id == deckId);
+    if (index < 0) {
+      throw const DeckException(DeckFailure.notFound);
+    }
+    final Deck moved = _decks.removeAt(index).copyWith(folderId: folderId);
+    // 排到末尾：与本地实现「移过去排在最后」保持一致。
+    _decks.add(moved);
   }
 
   /// 书架里是否已有同名的可见卡片集（去首尾空格、不区分大小写）。
