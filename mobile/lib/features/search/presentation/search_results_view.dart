@@ -5,17 +5,19 @@ import '../../../core/l10n/app_strings.dart';
 import '../../decks/application/deck_cover_providers.dart';
 import '../../decks/presentation/widgets/deck_cover.dart';
 import '../../decks/presentation/widgets/demo_deck_covers.dart';
+import '../../folders/presentation/widgets/folder_tile.dart';
 import '../domain/search_hit.dart';
 import '../domain/search_results.dart';
 import 'widgets/highlighted_text.dart';
 
 /// 书架页搜索结果：按层级分档渲染。
 ///
-/// 顺序就是层级顺序：**同级**（卡片集）→ **下级**（卡片）→ 上级（文件夹，暂未实现）。
-/// 某档没有命中就整段不出现；两档都空时显示空态。
+/// 顺序就是层级顺序：**上级**（文件夹）→ **同级**（卡片集）→ **下级**（卡片）。
+/// 某档没有命中就整段不出现；三档都空时显示空态。
 class ShelfSearchResultView extends StatelessWidget {
   const ShelfSearchResultView({
     required this.results,
+    required this.onOpenFolder,
     required this.onOpenDeck,
     required this.onOpenCard,
     required this.onShowMore,
@@ -23,6 +25,7 @@ class ShelfSearchResultView extends StatelessWidget {
   });
 
   final ShelfSearchResults results;
+  final ValueChanged<String> onOpenFolder;
   final ValueChanged<String> onOpenDeck;
   final void Function(String deckId, String cardId) onOpenCard;
   final VoidCallback onShowMore;
@@ -34,6 +37,64 @@ class ShelfSearchResultView extends StatelessWidget {
     }
     return ListView(
       key: const ValueKey<String>('search_results'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: <Widget>[
+        if (results.folders.hits.isNotEmpty) ...<Widget>[
+          const SearchSectionHeader(
+            sectionKey: 'search_section_folders',
+            title: AppStrings.searchSectionFolders,
+          ),
+          for (final FolderSearchHit hit in results.folders.hits)
+            _FolderHitRow(hit: hit, onOpenFolder: onOpenFolder),
+        ],
+        if (results.decks.hits.isNotEmpty) ...<Widget>[
+          const SearchSectionHeader(
+            sectionKey: 'search_section_decks',
+            title: AppStrings.searchSectionDecks,
+          ),
+          for (final DeckSearchHit hit in results.decks.hits)
+            _DeckHitRow(hit: hit, onOpenDeck: onOpenDeck),
+        ],
+        if (results.cards.hits.isNotEmpty) ...<Widget>[
+          const SearchSectionHeader(
+            sectionKey: 'search_section_cards',
+            title: AppStrings.searchSectionCards,
+          ),
+          for (final CardSearchHit hit in results.cards.hits)
+            _CardHitRow(hit: hit, onOpenCard: onOpenCard, showSourceDeck: true),
+        ],
+        SearchFooter(
+          outcome: results.cards,
+          hasMore: results.folders.hasMore || results.decks.hasMore || results.cards.hasMore,
+          onShowMore: onShowMore,
+        ),
+      ],
+    );
+  }
+}
+
+/// 文件夹页搜索结果：本文件夹的卡片集在前，这些卡片集里的卡片在后。
+class FolderSearchResultView extends StatelessWidget {
+  const FolderSearchResultView({
+    required this.results,
+    required this.onOpenDeck,
+    required this.onOpenCard,
+    required this.onShowMore,
+    super.key,
+  });
+
+  final FolderSearchResults results;
+  final ValueChanged<String> onOpenDeck;
+  final void Function(String deckId, String cardId) onOpenCard;
+  final VoidCallback onShowMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (results.isEmpty) {
+      return const SearchEmptyState();
+    }
+    return ListView(
+      key: const ValueKey<String>('folder_search_results'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: <Widget>[
         if (results.decks.hits.isNotEmpty) ...<Widget>[
@@ -134,6 +195,47 @@ class SearchSectionHeader extends StatelessWidget {
   }
 }
 
+/// 文件夹命中行：图标 + 名字（命中高亮）。
+class _FolderHitRow extends StatelessWidget {
+  const _FolderHitRow({required this.hit, required this.onOpenFolder});
+
+  final FolderSearchHit hit;
+  final ValueChanged<String> onOpenFolder;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return InkWell(
+      key: ValueKey<String>('search_folder_${hit.folderId}'),
+      onTap: () => onOpenFolder(hit.folderId),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: <Widget>[
+            SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Icon(Icons.folder_rounded, size: 32, color: folderTint(hit.folderId)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: HighlightedText(
+                text: hit.name,
+                ranges: hit.nameRanges,
+                style: theme.textTheme.titleMedium,
+                maxLines: 1,
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _DeckHitRow extends ConsumerWidget {
   const _DeckHitRow({required this.hit, required this.onOpenDeck});
 
@@ -180,8 +282,10 @@ class _DeckHitRow extends ConsumerWidget {
                       maxLines: 2,
                     ),
                   const SizedBox(height: 2),
+                  // 来源 + 卡片数一次成句：`来自：<文件夹> · N 张卡片`。
                   Text(
-                    AppStrings.deckCardCount(hit.cardCount),
+                    AppStrings.searchDeckSource(hit.folderName, hit.cardCount),
+                    key: ValueKey<String>('search_deck_source_${hit.deckId}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -240,8 +344,10 @@ class _CardHitRow extends StatelessWidget {
             ),
             if (showSourceDeck) ...<Widget>[
               const SizedBox(height: 4),
+              // 来源标到「文件夹 · 卡片集」；未分类显示「首页」。
               Text(
-                AppStrings.searchFromDeck(hit.deckTitle),
+                AppStrings.searchCardSource(hit.folderName, hit.deckTitle),
+                key: ValueKey<String>('search_card_source_${hit.cardId}'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

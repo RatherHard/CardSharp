@@ -9,40 +9,66 @@ import '../../decks/domain/deck.dart';
 import '../../decks/domain/trashed_deck.dart';
 import '../../decks/presentation/widgets/deck_cover.dart';
 import '../../decks/presentation/widgets/demo_deck_covers.dart';
+import '../../folders/domain/trashed_folder.dart';
+import '../../folders/presentation/widgets/folder_tile.dart';
 import '../application/trash_providers.dart';
 import 'trash_widgets.dart';
 
-/// 回收站正文：按天倒序分组，同一天里先列卡片集、再列卡片。
+/// 回收站正文：按天倒序分组，同一天里先列文件夹、再列卡片集、最后列卡片。
 class TrashBody extends StatelessWidget {
   const TrashBody({
     super.key,
+    required this.folders,
     required this.decks,
     required this.cards,
     required this.selecting,
+    required this.selectedFolderIds,
     required this.selectedDeckIds,
     required this.selectedCardIds,
+    required this.onToggleFolder,
     required this.onToggleDeck,
     required this.onToggleCard,
   });
 
+  final List<TrashedFolder> folders;
   final List<TrashedDeck> decks;
   final List<TrashedCard> cards;
   final bool selecting;
+  final Set<String> selectedFolderIds;
   final Set<String> selectedDeckIds;
   final Set<String> selectedCardIds;
+  final void Function(String folderId) onToggleFolder;
   final void Function(String deckId) onToggleDeck;
   final void Function(String cardId) onToggleCard;
 
   @override
   Widget build(BuildContext context) {
-    if (decks.isEmpty && cards.isEmpty) {
+    if (folders.isEmpty && decks.isEmpty && cards.isEmpty) {
       return const _TrashEmpty();
     }
-    final List<_TrashDayGroup> groups = _groupByDay(decks, cards);
+    final List<_TrashDayGroup> groups = _groupByDay(folders, decks, cards);
     final DateTime now = DateTime.now();
     final List<Widget> children = <Widget>[];
     for (final _TrashDayGroup group in groups) {
       children.add(_DayHeader(day: group.day, now: now));
+      if (group.folders.isNotEmpty) {
+        children.add(
+          const _SectionLabel(
+            labelKey: ValueKey<String>('trash_section_folders'),
+            text: AppStrings.trashSectionFolders,
+          ),
+        );
+        for (final TrashedFolder item in group.folders) {
+          children.add(
+            _TrashedFolderRow(
+              item: item,
+              selecting: selecting,
+              selected: selectedFolderIds.contains(item.folder.id),
+              onToggle: () => onToggleFolder(item.folder.id),
+            ),
+          );
+        }
+      }
       if (group.decks.isNotEmpty) {
         children.add(
           const _SectionLabel(
@@ -88,27 +114,54 @@ class TrashBody extends StatelessWidget {
   }
 }
 
-/// 一天一组：同一天内的卡片集与卡片分区展示。
+/// 一天一组：同一天内的文件夹、卡片集与卡片分区展示。
 class _TrashDayGroup {
-  const _TrashDayGroup({required this.day, required this.decks, required this.cards});
+  const _TrashDayGroup({
+    required this.day,
+    required this.folders,
+    required this.decks,
+    required this.cards,
+  });
 
   final DateTime day;
+  final List<TrashedFolder> folders;
   final List<TrashedDeck> decks;
   final List<TrashedCard> cards;
 }
 
-List<_TrashDayGroup> _groupByDay(List<TrashedDeck> decks, List<TrashedCard> cards) {
+List<_TrashDayGroup> _groupByDay(
+  List<TrashedFolder> folders,
+  List<TrashedDeck> decks,
+  List<TrashedCard> cards,
+) {
   DateTime dayOf(DateTime value) => DateTime(value.year, value.month, value.day);
   final Map<DateTime, _TrashDayGroup> groups = <DateTime, _TrashDayGroup>{};
 
   _TrashDayGroup groupOf(DateTime day) =>
-      groups[day] ?? _TrashDayGroup(day: day, decks: <TrashedDeck>[], cards: <TrashedCard>[]);
+      groups[day] ??
+      _TrashDayGroup(
+        day: day,
+        folders: <TrashedFolder>[],
+        decks: <TrashedDeck>[],
+        cards: <TrashedCard>[],
+      );
 
+  for (final TrashedFolder folder in folders) {
+    final DateTime day = dayOf(folder.deletedAt);
+    final _TrashDayGroup current = groupOf(day);
+    groups[day] = _TrashDayGroup(
+      day: day,
+      folders: <TrashedFolder>[...current.folders, folder],
+      decks: current.decks,
+      cards: current.cards,
+    );
+  }
   for (final TrashedDeck deck in decks) {
     final DateTime day = dayOf(deck.deletedAt);
     final _TrashDayGroup current = groupOf(day);
     groups[day] = _TrashDayGroup(
       day: day,
+      folders: current.folders,
       decks: <TrashedDeck>[...current.decks, deck],
       cards: current.cards,
     );
@@ -118,6 +171,7 @@ List<_TrashDayGroup> _groupByDay(List<TrashedDeck> decks, List<TrashedCard> card
     final _TrashDayGroup current = groupOf(day);
     groups[day] = _TrashDayGroup(
       day: day,
+      folders: current.folders,
       decks: current.decks,
       cards: <TrashedCard>[...current.cards, card],
     );
@@ -184,6 +238,112 @@ class _SelectBox extends StatelessWidget {
       onChanged: (_) => onTap(),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
+  }
+}
+
+/// 回收站里的一条文件夹：文件夹图标 + 名字；多选时前面是勾选框。
+class _TrashedFolderRow extends ConsumerWidget {
+  const _TrashedFolderRow({
+    required this.item,
+    required this.selecting,
+    required this.selected,
+    required this.onToggle,
+  });
+
+  final TrashedFolder item;
+  final bool selecting;
+  final bool selected;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ThemeData theme = Theme.of(context);
+    final String folderId = item.folder.id;
+    final Color tint = folderTint(folderId);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: InkWell(
+        key: ValueKey<String>('trash_folder_row_$folderId'),
+        onTap: selecting ? onToggle : null,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: <Widget>[
+              Icon(Icons.folder_rounded, color: tint, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  item.folder.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              if (selecting)
+                Checkbox(
+                  key: ValueKey<String>('trash_folder_check_$folderId'),
+                  value: selected,
+                  onChanged: (_) => onToggle(),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                )
+              else
+                TextButton(
+                  key: ValueKey<String>('trash_restore_folder_$folderId'),
+                  onPressed: () => restoreWholeFolder(context, ref, item),
+                  child: const Text(AppStrings.trashRestore),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 恢复整个文件夹（当初跟着它删掉的卡片集一起回来）。
+Future<void> restoreWholeFolder(BuildContext context, WidgetRef ref, TrashedFolder item) async {
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext dialogContext) => AlertDialog(
+      title: const Text(AppStrings.trashRestoreFolderTitle),
+      content: Text(AppStrings.trashRestoreFolderConfirm(item.folder.name)),
+      actions: <Widget>[
+        TextButton(
+          key: const ValueKey<String>('trash_restore_folder_cancel'),
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text(AppStrings.multiSelectCancel),
+        ),
+        FilledButton(
+          key: const ValueKey<String>('trash_restore_folder_confirm'),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text(AppStrings.trashRestore),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) {
+    return;
+  }
+  await _restoreFolderWith(context, ref, item);
+}
+
+Future<void> _restoreFolderWith(BuildContext context, WidgetRef ref, TrashedFolder item) async {
+  try {
+    await ref.read(trashActionsProvider).restoreFolder(item.folder.id);
+    if (!context.mounted) {
+      return;
+    }
+    showRestoredToast(context);
+  } on Object catch (error) {
+    if (!context.mounted) {
+      return;
+    }
+    showRestoreFailureToast(context, error);
   }
 }
 

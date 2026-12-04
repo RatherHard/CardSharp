@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'route_observer.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/domain/auth_state.dart';
 import '../../features/auth/presentation/login_page.dart';
@@ -11,6 +12,7 @@ import '../../features/community/presentation/community_repo_detail_page.dart';
 import '../../features/community/presentation/my_repos_page.dart';
 import '../../features/decks/presentation/deck_detail_page.dart';
 import '../../features/decks/presentation/decks_home_view.dart';
+import '../../features/folders/presentation/folder_page.dart';
 import '../../features/review/presentation/review_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/shell/presentation/home_shell.dart';
@@ -33,6 +35,8 @@ const String kCommunityPath = '/community';
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   final GoRouter router = GoRouter(
     initialLocation: '/',
+    // 书架/文件夹页用它感知「有别的页面压上来了」，据此退出编辑态。
+    observers: <NavigatorObserver>[shelfRouteObserver],
     redirect: (BuildContext context, GoRouterState state) {
       final AuthState? auth = ref.read(authControllerProvider).value;
       final bool loggedIn = auth is AuthAuthenticated;
@@ -91,6 +95,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                     ],
                   ),
                   GoRoute(path: 'mine', name: 'mine', builder: (_, _) => const MyReposPage()),
+                  // 文件夹页：只显示这个文件夹下的卡片集（`decisions-folders.md` F6）。
+                  // 挂在卡片 Tab 分支下，进来后底部导航栏仍然可见。
+                  GoRoute(
+                    path: 'folder/:id',
+                    name: 'folder',
+                    builder: (_, GoRouterState state) =>
+                        FolderPage(folderId: state.pathParameters['id']!),
+                  ),
                   GoRoute(
                     path: 'settings',
                     name: 'settings',

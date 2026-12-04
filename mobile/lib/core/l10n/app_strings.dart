@@ -64,6 +64,30 @@ abstract final class AppStrings {
   static const String shelfCreateFailed = '新建卡片集失败，请重试';
   static const String shelfDeleteFailed = '删除卡片集失败，请重试';
 
+  // ---- 拖拽编辑（长按进入编辑态）----------------------------------------
+  /// 编辑态右上角：退出编辑态。
+  static const String shelfEditDone = '完成';
+
+  /// 编辑态底部垃圾桶投放区的说明。
+  static const String shelfEditTrashHint = '拖到这里删除';
+
+  /// 拖动后写库失败。
+  static const String shelfReorderFailed = '顺序没能保存，已恢复原来的排列';
+  static const String shelfMoveFailed = '移动失败，请重试';
+
+  /// 编辑态里多选：拖动其中任意一个，其余选中的跟着一起动。
+  static String shelfEditSelected(int count) => '已选 $count 项';
+  static String shelfDragCount(int count) => '共 $count 项';
+
+  /// 文件夹页顶部「移动」投放区：拖上来弹选择框，里面是首页 + 其他文件夹。
+  static const String folderMoveZoneHint = '拖到这里移到其他位置';
+  static const String folderMovePickerTitle = '移到哪里';
+  static const String folderMoveTargetHome = '首页（未分类）';
+  static const String folderMoveDone = '已移动';
+
+  /// 把文件夹拖到垃圾桶后的提示：说明里面的卡片集没有跟着删（F12）。
+  static const String folderTrashDone = '文件夹已移入回收站，里面的卡片集回到了首页';
+
   // ---------------------------------------------------------------- 卡片集
   static const String createDeckFieldHint = '例如：高等数学·极限';
   static const String deleteDeckTitle = '删除卡片集';
@@ -203,8 +227,18 @@ abstract final class AppStrings {
 
   static const String trashRestoreDone = '已恢复';
   static const String trashRestoreFailed = '恢复失败，请重试';
+
+  /// 批量恢复里有个别项恢复不了（重名、或已被别的操作删掉）。
+  static const String trashRestorePartialFailed = '部分内容恢复失败（重名或已不存在）';
   static const String trashDeckEmpty = '这个卡片集没有可恢复的卡片';
   static const String trashDeckNotFound = '回收站里没有这个卡片集';
+
+  // ---- 回收站里的文件夹 -------------------------------------------------
+  static const String trashSectionFolders = '文件夹';
+  static const String trashRestoreFolderTitle = '恢复文件夹';
+
+  /// 恢复文件夹前的确认：说明当初跟着它删掉的卡片集也会回来。
+  static String trashRestoreFolderConfirm(String name) => '把文件夹「$name」恢复到书架？当初跟着它一起删掉的卡片集也会一起回来。';
 
   // ---- 永久删除（回收站里的多选）--------------------------------------
   static const String trashSelect = '选择';
@@ -249,10 +283,14 @@ abstract final class AppStrings {
   //
   // 搜索是「全量搜索 + 按层级分档」：同级的先出、再出下级、最后出上级。
   // 分档标题就是层级名，所以这里不再有「卡片集 / 全部卡片」模式文案。
-  static const String searchHint = '搜索卡片集和卡片';
+  static const String searchHint = '搜索文件夹，卡片集和卡片';
+
+  /// 文件夹页的搜索：只搜本文件夹的卡片集与卡片，不搜文件夹。
+  static const String searchFolderHint = '搜索卡片集和卡片';
   static const String searchSectionDecks = '卡片集';
   static const String searchSectionCards = '卡片';
   static const String searchSectionParent = '上级';
+  static const String searchSectionFolders = '文件夹';
   static const String searchEmptyTitle = '没有找到匹配的内容';
   static const String searchEmptySubtitle = '换个关键词试试';
   static const String searchMoreResults = '更多搜索结果';
@@ -262,8 +300,34 @@ abstract final class AppStrings {
   static const String searchFieldPlaintext = '明文命中';
   static const String searchFieldCiphertext = '暗文命中';
 
-  /// 卡片结果下方的来源卡片集。
-  static String searchFromDeck(String title) => '来自：$title';
+  /// 未分类卡片集的来源，统一叫「首页」。
+  static const String searchSourceHome = '首页';
+
+  /// 卡片集结果的来源行：`来自：<文件夹> · N 张卡片`。
+  ///
+  /// [folder] 为 null 表示未分类（显示「首页」）；为空串表示「有归属，但文件夹名读不到」，
+  /// 这时只显示卡片数，不硬说成「首页」。
+  static String searchDeckSource(String? folder, int count) {
+    final String cards = deckCardCount(count);
+    if (folder == null) {
+      return '来自：$searchSourceHome · $cards';
+    }
+    if (folder.isEmpty) {
+      return cards;
+    }
+    return '来自：$folder · $cards';
+  }
+
+  /// 卡片结果的来源行：`来自：<文件夹> · <卡片集>`。参数含义同 [searchDeckSource]。
+  static String searchCardSource(String? folder, String deckTitle) {
+    if (folder == null) {
+      return '来自：$searchSourceHome · $deckTitle';
+    }
+    if (folder.isEmpty) {
+      return '来自：$deckTitle';
+    }
+    return '来自：$folder · $deckTitle';
+  }
 
   /// 达到扫描上限时的提示。
   static String searchScanLimit(int count) => '仅搜索了前 $count 张卡片，请缩小范围或指定卡片集';
@@ -279,6 +343,25 @@ abstract final class AppStrings {
 
   /// 后端异常但没有给出可展示说明时的兜底。
   static const String unknownError = '未知错误';
+
+  // ---------------------------------------------------------------- 文件夹
+  //
+  // 文件夹是卡片集的上一层（单层，`docs/02` FR-2.1）；首页与卡片集同层混排
+  // （`docs/decisions-folders.md` F2）。文案只有「名字 + 图标」这一档，
+  // 不写卡片数（F4）。
+  static const String shelfAddMenuCreateFolder = '新建文件夹';
+  static const String createFolderFieldHint = '例如：考研政治';
+  static const String shelfCreateFolderFailed = '新建文件夹失败，请重试';
+
+  /// 文件夹页标题拿不到名字时的兜底（文件夹列表还在加载）。
+  static const String folderDefaultTitle = '文件夹';
+
+  /// 文件夹页里没有任何卡片集。
+  static const String folderEmptyTitle = '这个文件夹还没有卡片集';
+
+  /// 文件夹被删掉（或换了账号）时进来，页面上要说清楚，而不是空白。
+  static const String folderNotFound = '找不到这个文件夹';
+  static const String folderLoadErrorTitle = '文件夹加载失败';
 
   // ---------------------------------------------------------------- 设置页
   static const String settingsAccountTitle = '账号';
@@ -299,6 +382,9 @@ abstract final class AppStrings {
 
   /// 卡片集详情页右上角「导入封面」按钮：只导入封面，不涉及卡片配图。
   static const String deckCoverImportAction = '导入封面';
+
+  /// 卡片集详情页右上角「＋」下拉的提示文字（里面是导入封面 / 多选 / 社区投放）。
+  static const String deckActionsTooltip = '更多操作';
   static const String deckCoverPickImage = '选择本地图片';
   static const String deckCoverChangeColor = '更换封面色';
   static const String deckCoverRemoveImage = '移除封面图';

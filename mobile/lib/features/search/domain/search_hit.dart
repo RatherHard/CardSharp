@@ -32,6 +32,9 @@ abstract class CardSearchHit with _$CardSearchHit {
 
     /// [text] 内的命中区间。
     required List<MatchRange> ranges,
+
+    /// 这个卡片集所属的文件夹名；null = 未分类（展示成「首页」）。
+    String? folderName,
   }) = _CardSearchHit;
 }
 
@@ -54,7 +57,22 @@ abstract class DeckSearchHit with _$DeckSearchHit {
 
     /// 卡片集颜色，用于结果里的封面着色。
     @Default('') String color,
+
+    /// 所属文件夹名；null = 未分类（展示成「首页」）。
+    String? folderName,
   }) = _DeckSearchHit;
+}
+
+/// 文件夹搜索结果的一项：只按名字命中（`decisions-folders.md` F17）。
+@freezed
+abstract class FolderSearchHit with _$FolderSearchHit {
+  const factory FolderSearchHit({
+    required String folderId,
+    required String name,
+
+    /// 名字内的命中区间。
+    required List<MatchRange> nameRanges,
+  }) = _FolderSearchHit;
 }
 
 /// 一次搜索的结果。

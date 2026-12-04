@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../cards/domain/trashed_card.dart';
 import '../../decks/domain/trashed_deck.dart';
+import '../../folders/domain/trashed_folder.dart';
 import '../application/trash_providers.dart';
 import 'trash_body.dart';
 
@@ -26,17 +27,26 @@ class TrashPage extends ConsumerStatefulWidget {
 
 class _TrashPageState extends ConsumerState<TrashPage> {
   bool _selecting = false;
+  final Set<String> _selectedFolderIds = <String>{};
   final Set<String> _selectedDeckIds = <String>{};
   final Set<String> _selectedCardIds = <String>{};
 
-  int get _selectedCount => _selectedDeckIds.length + _selectedCardIds.length;
+  int get _selectedCount =>
+      _selectedFolderIds.length + _selectedDeckIds.length + _selectedCardIds.length;
 
   void _enterSelecting() => setState(() => _selecting = true);
 
   void _exitSelecting() => setState(() {
     _selecting = false;
+    _selectedFolderIds.clear();
     _selectedDeckIds.clear();
     _selectedCardIds.clear();
+  });
+
+  void _toggleFolder(String folderId) => setState(() {
+    if (!_selectedFolderIds.remove(folderId)) {
+      _selectedFolderIds.add(folderId);
+    }
   });
 
   void _toggleDeck(String deckId) => setState(() {
@@ -51,10 +61,51 @@ class _TrashPageState extends ConsumerState<TrashPage> {
     }
   });
 
-  void _selectAll(List<TrashedDeck> decks, List<TrashedCard> cards) => setState(() {
-    _selectedDeckIds.addAll(decks.map((TrashedDeck item) => item.deck.id));
-    _selectedCardIds.addAll(cards.map((TrashedCard item) => item.card.id));
-  });
+  void _selectAll(List<TrashedFolder> folders, List<TrashedDeck> decks, List<TrashedCard> cards) =>
+      setState(() {
+        _selectedFolderIds.addAll(folders.map((TrashedFolder item) => item.folder.id));
+        _selectedDeckIds.addAll(decks.map((TrashedDeck item) => item.deck.id));
+        _selectedCardIds.addAll(cards.map((TrashedCard item) => item.card.id));
+      });
+
+  /// 批量恢复选中的文件夹 / 卡片集 / 单删卡片。
+  Future<void> _restoreSelected() async {
+    if (_selectedCount == 0) {
+      return;
+    }
+    final List<TrashedCard> selectedCards = <TrashedCard>[
+      for (final TrashedCard item
+          in ref.read(standaloneTrashedCardsProvider).value ?? const <TrashedCard>[])
+        if (_selectedCardIds.contains(item.card.id)) item,
+    ];
+    try {
+      final int failed = await ref
+          .read(trashActionsProvider)
+          .restoreMany(
+            folderIds: _selectedFolderIds.toList(),
+            deckIds: _selectedDeckIds.toList(),
+            cards: selectedCards,
+          );
+      if (!mounted) {
+        return;
+      }
+      _exitSelecting();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          key: const ValueKey<String>('trash_restored_toast'),
+          content: Text(
+            failed == 0 ? AppStrings.trashRestoreDone : AppStrings.trashRestorePartialFailed,
+          ),
+        ),
+      );
+    } on Object {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text(AppStrings.trashRestoreFailed)));
+    }
+  }
 
   Future<void> _purgeSelected() async {
     final int count = _selectedCount;
@@ -85,6 +136,9 @@ class _TrashPageState extends ConsumerState<TrashPage> {
     }
     try {
       final TrashActions actions = ref.read(trashActionsProvider);
+      if (_selectedFolderIds.isNotEmpty) {
+        await actions.purgeFolders(_selectedFolderIds.toList());
+      }
       if (_selectedDeckIds.isNotEmpty) {
         await actions.purgeDecks(_selectedDeckIds.toList());
       }
@@ -116,11 +170,15 @@ class _TrashPageState extends ConsumerState<TrashPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AsyncValue<List<TrashedFolder>> foldersAsync = ref.watch(trashedFoldersProvider);
     final AsyncValue<List<TrashedDeck>> decksAsync = ref.watch(trashedDecksProvider);
     final AsyncValue<List<TrashedCard>> cardsAsync = ref.watch(standaloneTrashedCardsProvider);
+    final List<TrashedFolder> folders = foldersAsync.value ?? const <TrashedFolder>[];
     final List<TrashedDeck> decks = decksAsync.value ?? const <TrashedDeck>[];
     final List<TrashedCard> cards = cardsAsync.value ?? const <TrashedCard>[];
-    final bool hasItems = decks.isNotEmpty || cards.isNotEmpty;
+    final bool hasItems = folders.isNotEmpty || decks.isNotEmpty || cards.isNotEmpty;
+    final bool hasError = foldersAsync.hasError || decksAsync.hasError || cardsAsync.hasError;
+    final bool loading = !foldersAsync.hasValue || !decksAsync.hasValue || !cardsAsync.hasValue;
 
     return Scaffold(
       appBar: AppBar(
@@ -145,7 +203,7 @@ class _TrashPageState extends ConsumerState<TrashPage> {
           if (_selecting)
             TextButton(
               key: const ValueKey<String>('trash_select_all'),
-              onPressed: () => _selectAll(decks, cards),
+              onPressed: () => _selectAll(folders, decks, cards),
               child: const Text(AppStrings.multiSelectSelectAll),
             )
           else if (hasItems)
@@ -156,36 +214,42 @@ class _TrashPageState extends ConsumerState<TrashPage> {
             ),
         ],
       ),
-      body: switch ((decksAsync, cardsAsync)) {
-        (AsyncValue<List<TrashedDeck>>(hasError: true), _) ||
-        (_, AsyncValue<List<TrashedCard>>(hasError: true)) => TrashMessage(
-          message: AppStrings.trashLoadFailed,
-          onRetry: () {
-            ref.invalidate(trashedDecksProvider);
-            ref.invalidate(standaloneTrashedCardsProvider);
-          },
-        ),
-        (
-          AsyncValue<List<TrashedDeck>>(hasValue: true),
-          AsyncValue<List<TrashedCard>>(hasValue: true),
-        ) =>
-          TrashBody(
-            decks: decks,
-            cards: cards,
-            selecting: _selecting,
-            selectedDeckIds: _selectedDeckIds,
-            selectedCardIds: _selectedCardIds,
-            onToggleDeck: _toggleDeck,
-            onToggleCard: _toggleCard,
-          ),
-        _ => const Center(child: CircularProgressIndicator(key: ValueKey<String>('trash_loading'))),
-      },
+      body: hasError
+          ? TrashMessage(
+              message: AppStrings.trashLoadFailed,
+              onRetry: () {
+                ref.invalidate(trashedFoldersProvider);
+                ref.invalidate(trashedDecksProvider);
+                ref.invalidate(standaloneTrashedCardsProvider);
+              },
+            )
+          : loading
+          ? const Center(child: CircularProgressIndicator(key: ValueKey<String>('trash_loading')))
+          : TrashBody(
+              folders: folders,
+              decks: decks,
+              cards: cards,
+              selecting: _selecting,
+              selectedFolderIds: _selectedFolderIds,
+              selectedDeckIds: _selectedDeckIds,
+              selectedCardIds: _selectedCardIds,
+              onToggleFolder: _toggleFolder,
+              onToggleDeck: _toggleDeck,
+              onToggleCard: _toggleCard,
+            ),
       bottomNavigationBar: _selecting
           ? SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Row(
                 children: <Widget>[
                   Expanded(child: Text(AppStrings.multiSelectSelected(_selectedCount))),
+                  // 批量恢复：文件夹、卡片集、单删卡片都能一次恢复。
+                  FilledButton.tonal(
+                    key: const ValueKey<String>('trash_restore_selected'),
+                    onPressed: _selectedCount == 0 ? null : _restoreSelected,
+                    child: const Text(AppStrings.trashRestore),
+                  ),
+                  const SizedBox(width: 8),
                   FilledButton(
                     key: const ValueKey<String>('trash_purge_selected'),
                     onPressed: _selectedCount == 0 ? null : _purgeSelected,

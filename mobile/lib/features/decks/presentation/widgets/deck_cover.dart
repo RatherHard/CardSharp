@@ -172,7 +172,7 @@ class DeckTile extends ConsumerWidget {
     required this.cardCount,
     required this.color,
     required this.onTap,
-    required this.onLongPress,
+    this.onLongPress,
     super.key,
   });
 
@@ -182,8 +182,12 @@ class DeckTile extends ConsumerWidget {
 
   /// 卡片集颜色（`Deck.color`），用于封面与背后几张卡片的着色。
   final String color;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
+
+  /// 点击动作；为 null 表示这一处点了不响应（编辑态里避免误开）。
+  final VoidCallback? onTap;
+
+  /// 长按动作；为 null 表示这一处不提供长按（文件夹页暂时不给删除入口）。
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -21,6 +21,7 @@ import 'features/decks/data/file_deck_cover_service.dart';
 import 'features/decks/data/local_deck_repository.dart';
 import 'features/decks/data/local_library_seed.dart';
 import 'features/decks/data/system_import_file_picker.dart';
+import 'features/folders/data/local_folder_repository.dart';
 
 /// 当前会话的本地库：按登录用户分库（换账号 = 换一个文件）。
 ///
@@ -94,6 +95,15 @@ Future<void> main() async {
         communityRepositoryProvider.overrideWith(
           (Ref ref) => LocalCommunityRepository(ref.watch(communityDatabaseProvider)),
         ),
+        // 文件夹与卡片集同一个本地库：删除文件夹要就近改 `decks.folder_id`，
+        // 两者放一个库才能在同一个事务里完成（见 `LocalFolderRepository`）。
+        folderRepositoryProvider.overrideWith((Ref ref) {
+          final AppDatabase? database = ref.watch(appDatabaseProvider);
+          if (database == null) {
+            throw StateError('未登录：本地库尚未打开');
+          }
+          return LocalFolderRepository(database);
+        }),
         // 本机能力：系统文件选择器、内置示例 asset、封面图存储。
         // 三者都是端口，实现类只允许出现在这个组合根里。
         importFilePickerProvider.overrideWithValue(const SystemImportFilePicker()),

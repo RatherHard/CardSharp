@@ -286,7 +286,8 @@ mixin _$CardSearchHit {
  String get cardName;/// 命中所在的字段。
  CardMatchField get field;/// 用于展示的文本（命中所在的完整文本，可能被截断显示）。
  String get text;/// [text] 内的命中区间。
- List<MatchRange> get ranges;
+ List<MatchRange> get ranges;/// 这个卡片集所属的文件夹名；null = 未分类（展示成「首页」）。
+ String? get folderName;
 /// Create a copy of CardSearchHit
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -298,20 +299,20 @@ $CardSearchHitCopyWith<CardSearchHit> get copyWith => _$CardSearchHitCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as CardSearchHit;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CardSearchHit&&(identical(other.deckId, _this.deckId) || other.deckId == _this.deckId)&&(identical(other.deckTitle, _this.deckTitle) || other.deckTitle == _this.deckTitle)&&(identical(other.cardId, _this.cardId) || other.cardId == _this.cardId)&&(identical(other.cardName, _this.cardName) || other.cardName == _this.cardName)&&(identical(other.field, _this.field) || other.field == _this.field)&&(identical(other.text, _this.text) || other.text == _this.text)&&const DeepCollectionEquality().equals(other.ranges, _this.ranges));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CardSearchHit&&(identical(other.deckId, _this.deckId) || other.deckId == _this.deckId)&&(identical(other.deckTitle, _this.deckTitle) || other.deckTitle == _this.deckTitle)&&(identical(other.cardId, _this.cardId) || other.cardId == _this.cardId)&&(identical(other.cardName, _this.cardName) || other.cardName == _this.cardName)&&(identical(other.field, _this.field) || other.field == _this.field)&&(identical(other.text, _this.text) || other.text == _this.text)&&const DeepCollectionEquality().equals(other.ranges, _this.ranges)&&(identical(other.folderName, _this.folderName) || other.folderName == _this.folderName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CardSearchHit;
-  return Object.hash(runtimeType,_this.deckId,_this.deckTitle,_this.cardId,_this.cardName,_this.field,_this.text,const DeepCollectionEquality().hash(_this.ranges));
+  return Object.hash(runtimeType,_this.deckId,_this.deckTitle,_this.cardId,_this.cardName,_this.field,_this.text,const DeepCollectionEquality().hash(_this.ranges),_this.folderName);
 }
 
 @override
 String toString() {
   final _this = this as CardSearchHit;
-  return 'CardSearchHit(deckId: ${_this.deckId}, deckTitle: ${_this.deckTitle}, cardId: ${_this.cardId}, cardName: ${_this.cardName}, field: ${_this.field}, text: ${_this.text}, ranges: ${_this.ranges})';
+  return 'CardSearchHit(deckId: ${_this.deckId}, deckTitle: ${_this.deckTitle}, cardId: ${_this.cardId}, cardName: ${_this.cardName}, field: ${_this.field}, text: ${_this.text}, ranges: ${_this.ranges}, folderName: ${_this.folderName})';
 }
 
 
@@ -322,7 +323,7 @@ abstract mixin class $CardSearchHitCopyWith<$Res>  {
   factory $CardSearchHitCopyWith(CardSearchHit value, $Res Function(CardSearchHit) _then) = _$CardSearchHitCopyWithImpl;
 @useResult
 $Res call({
- String deckId, String deckTitle, String cardId, String cardName, CardMatchField field, String text, List<MatchRange> ranges
+ String deckId, String deckTitle, String cardId, String cardName, CardMatchField field, String text, List<MatchRange> ranges, String? folderName
 });
 
 
@@ -339,7 +340,7 @@ class _$CardSearchHitCopyWithImpl<$Res>
 
 /// Create a copy of CardSearchHit
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? deckId = null,Object? deckTitle = null,Object? cardId = null,Object? cardName = null,Object? field = null,Object? text = null,Object? ranges = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? deckId = null,Object? deckTitle = null,Object? cardId = null,Object? cardName = null,Object? field = null,Object? text = null,Object? ranges = null,Object? folderName = freezed,}) {
   return _then(CardSearchHit(
 deckId: null == deckId ? _self.deckId : deckId // ignore: cast_nullable_to_non_nullable
 as String,deckTitle: null == deckTitle ? _self.deckTitle : deckTitle // ignore: cast_nullable_to_non_nullable
@@ -348,7 +349,8 @@ as String,cardName: null == cardName ? _self.cardName : cardName // ignore: cast
 as String,field: null == field ? _self.field : field // ignore: cast_nullable_to_non_nullable
 as CardMatchField,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,ranges: null == ranges ? _self.ranges : ranges // ignore: cast_nullable_to_non_nullable
-as List<MatchRange>,
+as List<MatchRange>,folderName: freezed == folderName ? _self.folderName : folderName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -433,10 +435,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String deckId,  String deckTitle,  String cardId,  String cardName,  CardMatchField field,  String text,  List<MatchRange> ranges)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String deckId,  String deckTitle,  String cardId,  String cardName,  CardMatchField field,  String text,  List<MatchRange> ranges,  String? folderName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CardSearchHit() when $default != null:
-return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.field,_that.text,_that.ranges);case _:
+return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.field,_that.text,_that.ranges,_that.folderName);case _:
   return orElse();
 
 }
@@ -454,10 +456,10 @@ return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.f
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String deckId,  String deckTitle,  String cardId,  String cardName,  CardMatchField field,  String text,  List<MatchRange> ranges)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String deckId,  String deckTitle,  String cardId,  String cardName,  CardMatchField field,  String text,  List<MatchRange> ranges,  String? folderName)  $default,) {final _that = this;
 switch (_that) {
 case _CardSearchHit():
-return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.field,_that.text,_that.ranges);case _:
+return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.field,_that.text,_that.ranges,_that.folderName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -474,10 +476,10 @@ return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.f
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String deckId,  String deckTitle,  String cardId,  String cardName,  CardMatchField field,  String text,  List<MatchRange> ranges)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String deckId,  String deckTitle,  String cardId,  String cardName,  CardMatchField field,  String text,  List<MatchRange> ranges,  String? folderName)?  $default,) {final _that = this;
 switch (_that) {
 case _CardSearchHit() when $default != null:
-return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.field,_that.text,_that.ranges);case _:
+return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.field,_that.text,_that.ranges,_that.folderName);case _:
   return null;
 
 }
@@ -489,7 +491,7 @@ return $default(_that.deckId,_that.deckTitle,_that.cardId,_that.cardName,_that.f
 
 
 class _CardSearchHit implements CardSearchHit {
-  const _CardSearchHit({required this.deckId, required this.deckTitle, required this.cardId, required this.cardName, required this.field, required this.text, required  List<MatchRange> ranges}): _ranges = ranges;
+  const _CardSearchHit({required this.deckId, required this.deckTitle, required this.cardId, required this.cardName, required this.field, required this.text, required  List<MatchRange> ranges, this.folderName}): _ranges = ranges;
   
 
 @override final  String deckId;
@@ -510,6 +512,8 @@ class _CardSearchHit implements CardSearchHit {
   return EqualUnmodifiableListView(_ranges);
 }
 
+/// 这个卡片集所属的文件夹名；null = 未分类（展示成「首页」）。
+@override final  String? folderName;
 
 /// Create a copy of CardSearchHit
 /// with the given fields replaced by the non-null parameter values.
@@ -521,18 +525,18 @@ _$CardSearchHitCopyWith<_CardSearchHit> get copyWith => __$CardSearchHitCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CardSearchHit&&(identical(other.deckId, deckId) || other.deckId == deckId)&&(identical(other.deckTitle, deckTitle) || other.deckTitle == deckTitle)&&(identical(other.cardId, cardId) || other.cardId == cardId)&&(identical(other.cardName, cardName) || other.cardName == cardName)&&(identical(other.field, field) || other.field == field)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.ranges, _ranges));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CardSearchHit&&(identical(other.deckId, deckId) || other.deckId == deckId)&&(identical(other.deckTitle, deckTitle) || other.deckTitle == deckTitle)&&(identical(other.cardId, cardId) || other.cardId == cardId)&&(identical(other.cardName, cardName) || other.cardName == cardName)&&(identical(other.field, field) || other.field == field)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.ranges, _ranges)&&(identical(other.folderName, folderName) || other.folderName == folderName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,deckId,deckTitle,cardId,cardName,field,text,const DeepCollectionEquality().hash(_ranges));
+    return Object.hash(runtimeType,deckId,deckTitle,cardId,cardName,field,text,const DeepCollectionEquality().hash(_ranges),folderName);
 }
 
 @override
 String toString() {
-    return 'CardSearchHit(deckId: $deckId, deckTitle: $deckTitle, cardId: $cardId, cardName: $cardName, field: $field, text: $text, ranges: $ranges)';
+    return 'CardSearchHit(deckId: $deckId, deckTitle: $deckTitle, cardId: $cardId, cardName: $cardName, field: $field, text: $text, ranges: $ranges, folderName: $folderName)';
 }
 
 
@@ -543,7 +547,7 @@ abstract mixin class _$CardSearchHitCopyWith<$Res> implements $CardSearchHitCopy
   factory _$CardSearchHitCopyWith(_CardSearchHit value, $Res Function(_CardSearchHit) _then) = __$CardSearchHitCopyWithImpl;
 @override @useResult
 $Res call({
- String deckId, String deckTitle, String cardId, String cardName, CardMatchField field, String text, List<MatchRange> ranges
+ String deckId, String deckTitle, String cardId, String cardName, CardMatchField field, String text, List<MatchRange> ranges, String? folderName
 });
 
 
@@ -560,7 +564,7 @@ class __$CardSearchHitCopyWithImpl<$Res>
 
 /// Create a copy of CardSearchHit
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? deckId = null,Object? deckTitle = null,Object? cardId = null,Object? cardName = null,Object? field = null,Object? text = null,Object? ranges = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? deckId = null,Object? deckTitle = null,Object? cardId = null,Object? cardName = null,Object? field = null,Object? text = null,Object? ranges = null,Object? folderName = freezed,}) {
   return _then(_CardSearchHit(
 deckId: null == deckId ? _self.deckId : deckId // ignore: cast_nullable_to_non_nullable
 as String,deckTitle: null == deckTitle ? _self.deckTitle : deckTitle // ignore: cast_nullable_to_non_nullable
@@ -569,7 +573,8 @@ as String,cardName: null == cardName ? _self.cardName : cardName // ignore: cast
 as String,field: null == field ? _self.field : field // ignore: cast_nullable_to_non_nullable
 as CardMatchField,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,ranges: null == ranges ? _self._ranges : ranges // ignore: cast_nullable_to_non_nullable
-as List<MatchRange>,
+as List<MatchRange>,folderName: freezed == folderName ? _self.folderName : folderName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -583,7 +588,8 @@ mixin _$DeckSearchHit {
  List<MatchRange> get titleRanges;/// 简介内的命中区间。
  List<MatchRange> get descriptionRanges;/// 卡片数，用于和书架卡片保持一致。
  int get cardCount;/// 卡片集颜色，用于结果里的封面着色。
- String get color;
+ String get color;/// 所属文件夹名；null = 未分类（展示成「首页」）。
+ String? get folderName;
 /// Create a copy of DeckSearchHit
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -595,20 +601,20 @@ $DeckSearchHitCopyWith<DeckSearchHit> get copyWith => _$DeckSearchHitCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as DeckSearchHit;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeckSearchHit&&(identical(other.deckId, _this.deckId) || other.deckId == _this.deckId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.titleRanges, _this.titleRanges)&&const DeepCollectionEquality().equals(other.descriptionRanges, _this.descriptionRanges)&&(identical(other.cardCount, _this.cardCount) || other.cardCount == _this.cardCount)&&(identical(other.color, _this.color) || other.color == _this.color));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeckSearchHit&&(identical(other.deckId, _this.deckId) || other.deckId == _this.deckId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.titleRanges, _this.titleRanges)&&const DeepCollectionEquality().equals(other.descriptionRanges, _this.descriptionRanges)&&(identical(other.cardCount, _this.cardCount) || other.cardCount == _this.cardCount)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.folderName, _this.folderName) || other.folderName == _this.folderName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeckSearchHit;
-  return Object.hash(runtimeType,_this.deckId,_this.title,_this.description,const DeepCollectionEquality().hash(_this.titleRanges),const DeepCollectionEquality().hash(_this.descriptionRanges),_this.cardCount,_this.color);
+  return Object.hash(runtimeType,_this.deckId,_this.title,_this.description,const DeepCollectionEquality().hash(_this.titleRanges),const DeepCollectionEquality().hash(_this.descriptionRanges),_this.cardCount,_this.color,_this.folderName);
 }
 
 @override
 String toString() {
   final _this = this as DeckSearchHit;
-  return 'DeckSearchHit(deckId: ${_this.deckId}, title: ${_this.title}, description: ${_this.description}, titleRanges: ${_this.titleRanges}, descriptionRanges: ${_this.descriptionRanges}, cardCount: ${_this.cardCount}, color: ${_this.color})';
+  return 'DeckSearchHit(deckId: ${_this.deckId}, title: ${_this.title}, description: ${_this.description}, titleRanges: ${_this.titleRanges}, descriptionRanges: ${_this.descriptionRanges}, cardCount: ${_this.cardCount}, color: ${_this.color}, folderName: ${_this.folderName})';
 }
 
 
@@ -619,7 +625,7 @@ abstract mixin class $DeckSearchHitCopyWith<$Res>  {
   factory $DeckSearchHitCopyWith(DeckSearchHit value, $Res Function(DeckSearchHit) _then) = _$DeckSearchHitCopyWithImpl;
 @useResult
 $Res call({
- String deckId, String title, String description, List<MatchRange> titleRanges, List<MatchRange> descriptionRanges, int cardCount, String color
+ String deckId, String title, String description, List<MatchRange> titleRanges, List<MatchRange> descriptionRanges, int cardCount, String color, String? folderName
 });
 
 
@@ -636,7 +642,7 @@ class _$DeckSearchHitCopyWithImpl<$Res>
 
 /// Create a copy of DeckSearchHit
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? deckId = null,Object? title = null,Object? description = null,Object? titleRanges = null,Object? descriptionRanges = null,Object? cardCount = null,Object? color = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? deckId = null,Object? title = null,Object? description = null,Object? titleRanges = null,Object? descriptionRanges = null,Object? cardCount = null,Object? color = null,Object? folderName = freezed,}) {
   return _then(DeckSearchHit(
 deckId: null == deckId ? _self.deckId : deckId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -645,7 +651,8 @@ as String,titleRanges: null == titleRanges ? _self.titleRanges : titleRanges // 
 as List<MatchRange>,descriptionRanges: null == descriptionRanges ? _self.descriptionRanges : descriptionRanges // ignore: cast_nullable_to_non_nullable
 as List<MatchRange>,cardCount: null == cardCount ? _self.cardCount : cardCount // ignore: cast_nullable_to_non_nullable
 as int,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as String,
+as String,folderName: freezed == folderName ? _self.folderName : folderName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -730,10 +737,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String deckId,  String title,  String description,  List<MatchRange> titleRanges,  List<MatchRange> descriptionRanges,  int cardCount,  String color)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String deckId,  String title,  String description,  List<MatchRange> titleRanges,  List<MatchRange> descriptionRanges,  int cardCount,  String color,  String? folderName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeckSearchHit() when $default != null:
-return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_that.descriptionRanges,_that.cardCount,_that.color);case _:
+return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_that.descriptionRanges,_that.cardCount,_that.color,_that.folderName);case _:
   return orElse();
 
 }
@@ -751,10 +758,10 @@ return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String deckId,  String title,  String description,  List<MatchRange> titleRanges,  List<MatchRange> descriptionRanges,  int cardCount,  String color)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String deckId,  String title,  String description,  List<MatchRange> titleRanges,  List<MatchRange> descriptionRanges,  int cardCount,  String color,  String? folderName)  $default,) {final _that = this;
 switch (_that) {
 case _DeckSearchHit():
-return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_that.descriptionRanges,_that.cardCount,_that.color);case _:
+return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_that.descriptionRanges,_that.cardCount,_that.color,_that.folderName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -771,10 +778,10 @@ return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String deckId,  String title,  String description,  List<MatchRange> titleRanges,  List<MatchRange> descriptionRanges,  int cardCount,  String color)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String deckId,  String title,  String description,  List<MatchRange> titleRanges,  List<MatchRange> descriptionRanges,  int cardCount,  String color,  String? folderName)?  $default,) {final _that = this;
 switch (_that) {
 case _DeckSearchHit() when $default != null:
-return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_that.descriptionRanges,_that.cardCount,_that.color);case _:
+return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_that.descriptionRanges,_that.cardCount,_that.color,_that.folderName);case _:
   return null;
 
 }
@@ -786,7 +793,7 @@ return $default(_that.deckId,_that.title,_that.description,_that.titleRanges,_th
 
 
 class _DeckSearchHit implements DeckSearchHit {
-  const _DeckSearchHit({required this.deckId, required this.title, required this.description, required  List<MatchRange> titleRanges, required  List<MatchRange> descriptionRanges, required this.cardCount, this.color = ''}): _titleRanges = titleRanges,_descriptionRanges = descriptionRanges;
+  const _DeckSearchHit({required this.deckId, required this.title, required this.description, required  List<MatchRange> titleRanges, required  List<MatchRange> descriptionRanges, required this.cardCount, this.color = '', this.folderName}): _titleRanges = titleRanges,_descriptionRanges = descriptionRanges;
   
 
 @override final  String deckId;
@@ -814,6 +821,8 @@ class _DeckSearchHit implements DeckSearchHit {
 @override final  int cardCount;
 /// 卡片集颜色，用于结果里的封面着色。
 @override@JsonKey() final  String color;
+/// 所属文件夹名；null = 未分类（展示成「首页」）。
+@override final  String? folderName;
 
 /// Create a copy of DeckSearchHit
 /// with the given fields replaced by the non-null parameter values.
@@ -825,18 +834,18 @@ _$DeckSearchHitCopyWith<_DeckSearchHit> get copyWith => __$DeckSearchHitCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeckSearchHit&&(identical(other.deckId, deckId) || other.deckId == deckId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.titleRanges, _titleRanges)&&const DeepCollectionEquality().equals(other.descriptionRanges, _descriptionRanges)&&(identical(other.cardCount, cardCount) || other.cardCount == cardCount)&&(identical(other.color, color) || other.color == color));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeckSearchHit&&(identical(other.deckId, deckId) || other.deckId == deckId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.titleRanges, _titleRanges)&&const DeepCollectionEquality().equals(other.descriptionRanges, _descriptionRanges)&&(identical(other.cardCount, cardCount) || other.cardCount == cardCount)&&(identical(other.color, color) || other.color == color)&&(identical(other.folderName, folderName) || other.folderName == folderName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,deckId,title,description,const DeepCollectionEquality().hash(_titleRanges),const DeepCollectionEquality().hash(_descriptionRanges),cardCount,color);
+    return Object.hash(runtimeType,deckId,title,description,const DeepCollectionEquality().hash(_titleRanges),const DeepCollectionEquality().hash(_descriptionRanges),cardCount,color,folderName);
 }
 
 @override
 String toString() {
-    return 'DeckSearchHit(deckId: $deckId, title: $title, description: $description, titleRanges: $titleRanges, descriptionRanges: $descriptionRanges, cardCount: $cardCount, color: $color)';
+    return 'DeckSearchHit(deckId: $deckId, title: $title, description: $description, titleRanges: $titleRanges, descriptionRanges: $descriptionRanges, cardCount: $cardCount, color: $color, folderName: $folderName)';
 }
 
 
@@ -847,7 +856,7 @@ abstract mixin class _$DeckSearchHitCopyWith<$Res> implements $DeckSearchHitCopy
   factory _$DeckSearchHitCopyWith(_DeckSearchHit value, $Res Function(_DeckSearchHit) _then) = __$DeckSearchHitCopyWithImpl;
 @override @useResult
 $Res call({
- String deckId, String title, String description, List<MatchRange> titleRanges, List<MatchRange> descriptionRanges, int cardCount, String color
+ String deckId, String title, String description, List<MatchRange> titleRanges, List<MatchRange> descriptionRanges, int cardCount, String color, String? folderName
 });
 
 
@@ -864,7 +873,7 @@ class __$DeckSearchHitCopyWithImpl<$Res>
 
 /// Create a copy of DeckSearchHit
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? deckId = null,Object? title = null,Object? description = null,Object? titleRanges = null,Object? descriptionRanges = null,Object? cardCount = null,Object? color = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? deckId = null,Object? title = null,Object? description = null,Object? titleRanges = null,Object? descriptionRanges = null,Object? cardCount = null,Object? color = null,Object? folderName = freezed,}) {
   return _then(_DeckSearchHit(
 deckId: null == deckId ? _self.deckId : deckId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -873,7 +882,287 @@ as String,titleRanges: null == titleRanges ? _self._titleRanges : titleRanges //
 as List<MatchRange>,descriptionRanges: null == descriptionRanges ? _self._descriptionRanges : descriptionRanges // ignore: cast_nullable_to_non_nullable
 as List<MatchRange>,cardCount: null == cardCount ? _self.cardCount : cardCount // ignore: cast_nullable_to_non_nullable
 as int,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
-as String,
+as String,folderName: freezed == folderName ? _self.folderName : folderName // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$FolderSearchHit {
+
+ String get folderId; String get name;/// 名字内的命中区间。
+ List<MatchRange> get nameRanges;
+/// Create a copy of FolderSearchHit
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FolderSearchHitCopyWith<FolderSearchHit> get copyWith => _$FolderSearchHitCopyWithImpl<FolderSearchHit>(this as FolderSearchHit, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as FolderSearchHit;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FolderSearchHit&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.nameRanges, _this.nameRanges));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as FolderSearchHit;
+  return Object.hash(runtimeType,_this.folderId,_this.name,const DeepCollectionEquality().hash(_this.nameRanges));
+}
+
+@override
+String toString() {
+  final _this = this as FolderSearchHit;
+  return 'FolderSearchHit(folderId: ${_this.folderId}, name: ${_this.name}, nameRanges: ${_this.nameRanges})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FolderSearchHitCopyWith<$Res>  {
+  factory $FolderSearchHitCopyWith(FolderSearchHit value, $Res Function(FolderSearchHit) _then) = _$FolderSearchHitCopyWithImpl;
+@useResult
+$Res call({
+ String folderId, String name, List<MatchRange> nameRanges
+});
+
+
+
+
+}
+/// @nodoc
+class _$FolderSearchHitCopyWithImpl<$Res>
+    implements $FolderSearchHitCopyWith<$Res> {
+  _$FolderSearchHitCopyWithImpl(this._self, this._then);
+
+  final FolderSearchHit _self;
+  final $Res Function(FolderSearchHit) _then;
+
+/// Create a copy of FolderSearchHit
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? folderId = null,Object? name = null,Object? nameRanges = null,}) {
+  return _then(FolderSearchHit(
+folderId: null == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,nameRanges: null == nameRanges ? _self.nameRanges : nameRanges // ignore: cast_nullable_to_non_nullable
+as List<MatchRange>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [FolderSearchHit].
+extension FolderSearchHitPatterns on FolderSearchHit {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _FolderSearchHit value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _FolderSearchHit() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _FolderSearchHit value)  $default,){
+final _that = this;
+switch (_that) {
+case _FolderSearchHit():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _FolderSearchHit value)?  $default,){
+final _that = this;
+switch (_that) {
+case _FolderSearchHit() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String folderId,  String name,  List<MatchRange> nameRanges)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _FolderSearchHit() when $default != null:
+return $default(_that.folderId,_that.name,_that.nameRanges);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String folderId,  String name,  List<MatchRange> nameRanges)  $default,) {final _that = this;
+switch (_that) {
+case _FolderSearchHit():
+return $default(_that.folderId,_that.name,_that.nameRanges);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String folderId,  String name,  List<MatchRange> nameRanges)?  $default,) {final _that = this;
+switch (_that) {
+case _FolderSearchHit() when $default != null:
+return $default(_that.folderId,_that.name,_that.nameRanges);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _FolderSearchHit implements FolderSearchHit {
+  const _FolderSearchHit({required this.folderId, required this.name, required  List<MatchRange> nameRanges}): _nameRanges = nameRanges;
+  
+
+@override final  String folderId;
+@override final  String name;
+/// 名字内的命中区间。
+ final  List<MatchRange> _nameRanges;
+/// 名字内的命中区间。
+@override List<MatchRange> get nameRanges {
+  if (_nameRanges is EqualUnmodifiableListView) return _nameRanges;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_nameRanges);
+}
+
+
+/// Create a copy of FolderSearchHit
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$FolderSearchHitCopyWith<_FolderSearchHit> get copyWith => __$FolderSearchHitCopyWithImpl<_FolderSearchHit>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FolderSearchHit&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.nameRanges, _nameRanges));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,folderId,name,const DeepCollectionEquality().hash(_nameRanges));
+}
+
+@override
+String toString() {
+    return 'FolderSearchHit(folderId: $folderId, name: $name, nameRanges: $nameRanges)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$FolderSearchHitCopyWith<$Res> implements $FolderSearchHitCopyWith<$Res> {
+  factory _$FolderSearchHitCopyWith(_FolderSearchHit value, $Res Function(_FolderSearchHit) _then) = __$FolderSearchHitCopyWithImpl;
+@override @useResult
+$Res call({
+ String folderId, String name, List<MatchRange> nameRanges
+});
+
+
+
+
+}
+/// @nodoc
+class __$FolderSearchHitCopyWithImpl<$Res>
+    implements _$FolderSearchHitCopyWith<$Res> {
+  __$FolderSearchHitCopyWithImpl(this._self, this._then);
+
+  final _FolderSearchHit _self;
+  final $Res Function(_FolderSearchHit) _then;
+
+/// Create a copy of FolderSearchHit
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? folderId = null,Object? name = null,Object? nameRanges = null,}) {
+  return _then(_FolderSearchHit(
+folderId: null == folderId ? _self.folderId : folderId // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,nameRanges: null == nameRanges ? _self._nameRanges : nameRanges // ignore: cast_nullable_to_non_nullable
+as List<MatchRange>,
   ));
 }
 

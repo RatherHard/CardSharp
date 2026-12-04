@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ShelfSearchResults {
 
- SearchOutcome<DeckSearchHit> get decks; SearchOutcome<CardSearchHit> get cards;
+ SearchOutcome<FolderSearchHit> get folders; SearchOutcome<DeckSearchHit> get decks; SearchOutcome<CardSearchHit> get cards;
 /// Create a copy of ShelfSearchResults
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ShelfSearchResultsCopyWith<ShelfSearchResults> get copyWith => _$ShelfSearchRes
 @override
 bool operator ==(Object other) {
   final _this = this as ShelfSearchResults;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShelfSearchResults&&(identical(other.decks, _this.decks) || other.decks == _this.decks)&&(identical(other.cards, _this.cards) || other.cards == _this.cards));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShelfSearchResults&&(identical(other.folders, _this.folders) || other.folders == _this.folders)&&(identical(other.decks, _this.decks) || other.decks == _this.decks)&&(identical(other.cards, _this.cards) || other.cards == _this.cards));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ShelfSearchResults;
-  return Object.hash(runtimeType,_this.decks,_this.cards);
+  return Object.hash(runtimeType,_this.folders,_this.decks,_this.cards);
 }
 
 @override
 String toString() {
   final _this = this as ShelfSearchResults;
-  return 'ShelfSearchResults(decks: ${_this.decks}, cards: ${_this.cards})';
+  return 'ShelfSearchResults(folders: ${_this.folders}, decks: ${_this.decks}, cards: ${_this.cards})';
 }
 
 
@@ -51,11 +51,11 @@ abstract mixin class $ShelfSearchResultsCopyWith<$Res>  {
   factory $ShelfSearchResultsCopyWith(ShelfSearchResults value, $Res Function(ShelfSearchResults) _then) = _$ShelfSearchResultsCopyWithImpl;
 @useResult
 $Res call({
- SearchOutcome<DeckSearchHit> decks, SearchOutcome<CardSearchHit> cards
+ SearchOutcome<FolderSearchHit> folders, SearchOutcome<DeckSearchHit> decks, SearchOutcome<CardSearchHit> cards
 });
 
 
-$SearchOutcomeCopyWith<DeckSearchHit, $Res> get decks;$SearchOutcomeCopyWith<CardSearchHit, $Res> get cards;
+$SearchOutcomeCopyWith<FolderSearchHit, $Res> get folders;$SearchOutcomeCopyWith<DeckSearchHit, $Res> get decks;$SearchOutcomeCopyWith<CardSearchHit, $Res> get cards;
 
 }
 /// @nodoc
@@ -68,14 +68,24 @@ class _$ShelfSearchResultsCopyWithImpl<$Res>
 
 /// Create a copy of ShelfSearchResults
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? decks = null,Object? cards = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? folders = null,Object? decks = null,Object? cards = null,}) {
   return _then(ShelfSearchResults(
-decks: null == decks ? _self.decks : decks // ignore: cast_nullable_to_non_nullable
+folders: null == folders ? _self.folders : folders // ignore: cast_nullable_to_non_nullable
+as SearchOutcome<FolderSearchHit>,decks: null == decks ? _self.decks : decks // ignore: cast_nullable_to_non_nullable
 as SearchOutcome<DeckSearchHit>,cards: null == cards ? _self.cards : cards // ignore: cast_nullable_to_non_nullable
 as SearchOutcome<CardSearchHit>,
   ));
 }
 /// Create a copy of ShelfSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SearchOutcomeCopyWith<FolderSearchHit, $Res> get folders {
+  
+  return $SearchOutcomeCopyWith<FolderSearchHit, $Res>(_self.folders, (value) {
+    return _then(_self.copyWith(folders: value));
+  });
+}/// Create a copy of ShelfSearchResults
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -175,9 +185,323 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SearchOutcome<DeckSearchHit> decks,  SearchOutcome<CardSearchHit> cards)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SearchOutcome<FolderSearchHit> folders,  SearchOutcome<DeckSearchHit> decks,  SearchOutcome<CardSearchHit> cards)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShelfSearchResults() when $default != null:
+return $default(_that.folders,_that.decks,_that.cards);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SearchOutcome<FolderSearchHit> folders,  SearchOutcome<DeckSearchHit> decks,  SearchOutcome<CardSearchHit> cards)  $default,) {final _that = this;
+switch (_that) {
+case _ShelfSearchResults():
+return $default(_that.folders,_that.decks,_that.cards);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SearchOutcome<FolderSearchHit> folders,  SearchOutcome<DeckSearchHit> decks,  SearchOutcome<CardSearchHit> cards)?  $default,) {final _that = this;
+switch (_that) {
+case _ShelfSearchResults() when $default != null:
+return $default(_that.folders,_that.decks,_that.cards);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ShelfSearchResults extends ShelfSearchResults {
+  const _ShelfSearchResults({required this.folders, required this.decks, required this.cards}): super._();
+  
+
+@override final  SearchOutcome<FolderSearchHit> folders;
+@override final  SearchOutcome<DeckSearchHit> decks;
+@override final  SearchOutcome<CardSearchHit> cards;
+
+/// Create a copy of ShelfSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ShelfSearchResultsCopyWith<_ShelfSearchResults> get copyWith => __$ShelfSearchResultsCopyWithImpl<_ShelfSearchResults>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShelfSearchResults&&(identical(other.folders, folders) || other.folders == folders)&&(identical(other.decks, decks) || other.decks == decks)&&(identical(other.cards, cards) || other.cards == cards));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,folders,decks,cards);
+}
+
+@override
+String toString() {
+    return 'ShelfSearchResults(folders: $folders, decks: $decks, cards: $cards)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ShelfSearchResultsCopyWith<$Res> implements $ShelfSearchResultsCopyWith<$Res> {
+  factory _$ShelfSearchResultsCopyWith(_ShelfSearchResults value, $Res Function(_ShelfSearchResults) _then) = __$ShelfSearchResultsCopyWithImpl;
+@override @useResult
+$Res call({
+ SearchOutcome<FolderSearchHit> folders, SearchOutcome<DeckSearchHit> decks, SearchOutcome<CardSearchHit> cards
+});
+
+
+@override $SearchOutcomeCopyWith<FolderSearchHit, $Res> get folders;@override $SearchOutcomeCopyWith<DeckSearchHit, $Res> get decks;@override $SearchOutcomeCopyWith<CardSearchHit, $Res> get cards;
+
+}
+/// @nodoc
+class __$ShelfSearchResultsCopyWithImpl<$Res>
+    implements _$ShelfSearchResultsCopyWith<$Res> {
+  __$ShelfSearchResultsCopyWithImpl(this._self, this._then);
+
+  final _ShelfSearchResults _self;
+  final $Res Function(_ShelfSearchResults) _then;
+
+/// Create a copy of ShelfSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? folders = null,Object? decks = null,Object? cards = null,}) {
+  return _then(_ShelfSearchResults(
+folders: null == folders ? _self.folders : folders // ignore: cast_nullable_to_non_nullable
+as SearchOutcome<FolderSearchHit>,decks: null == decks ? _self.decks : decks // ignore: cast_nullable_to_non_nullable
+as SearchOutcome<DeckSearchHit>,cards: null == cards ? _self.cards : cards // ignore: cast_nullable_to_non_nullable
+as SearchOutcome<CardSearchHit>,
+  ));
+}
+
+/// Create a copy of ShelfSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SearchOutcomeCopyWith<FolderSearchHit, $Res> get folders {
+  
+  return $SearchOutcomeCopyWith<FolderSearchHit, $Res>(_self.folders, (value) {
+    return _then(_self.copyWith(folders: value));
+  });
+}/// Create a copy of ShelfSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SearchOutcomeCopyWith<DeckSearchHit, $Res> get decks {
+  
+  return $SearchOutcomeCopyWith<DeckSearchHit, $Res>(_self.decks, (value) {
+    return _then(_self.copyWith(decks: value));
+  });
+}/// Create a copy of ShelfSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SearchOutcomeCopyWith<CardSearchHit, $Res> get cards {
+  
+  return $SearchOutcomeCopyWith<CardSearchHit, $Res>(_self.cards, (value) {
+    return _then(_self.copyWith(cards: value));
+  });
+}
+}
+
+/// @nodoc
+mixin _$FolderSearchResults {
+
+ SearchOutcome<DeckSearchHit> get decks; SearchOutcome<CardSearchHit> get cards;
+/// Create a copy of FolderSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FolderSearchResultsCopyWith<FolderSearchResults> get copyWith => _$FolderSearchResultsCopyWithImpl<FolderSearchResults>(this as FolderSearchResults, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as FolderSearchResults;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FolderSearchResults&&(identical(other.decks, _this.decks) || other.decks == _this.decks)&&(identical(other.cards, _this.cards) || other.cards == _this.cards));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as FolderSearchResults;
+  return Object.hash(runtimeType,_this.decks,_this.cards);
+}
+
+@override
+String toString() {
+  final _this = this as FolderSearchResults;
+  return 'FolderSearchResults(decks: ${_this.decks}, cards: ${_this.cards})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FolderSearchResultsCopyWith<$Res>  {
+  factory $FolderSearchResultsCopyWith(FolderSearchResults value, $Res Function(FolderSearchResults) _then) = _$FolderSearchResultsCopyWithImpl;
+@useResult
+$Res call({
+ SearchOutcome<DeckSearchHit> decks, SearchOutcome<CardSearchHit> cards
+});
+
+
+$SearchOutcomeCopyWith<DeckSearchHit, $Res> get decks;$SearchOutcomeCopyWith<CardSearchHit, $Res> get cards;
+
+}
+/// @nodoc
+class _$FolderSearchResultsCopyWithImpl<$Res>
+    implements $FolderSearchResultsCopyWith<$Res> {
+  _$FolderSearchResultsCopyWithImpl(this._self, this._then);
+
+  final FolderSearchResults _self;
+  final $Res Function(FolderSearchResults) _then;
+
+/// Create a copy of FolderSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? decks = null,Object? cards = null,}) {
+  return _then(FolderSearchResults(
+decks: null == decks ? _self.decks : decks // ignore: cast_nullable_to_non_nullable
+as SearchOutcome<DeckSearchHit>,cards: null == cards ? _self.cards : cards // ignore: cast_nullable_to_non_nullable
+as SearchOutcome<CardSearchHit>,
+  ));
+}
+/// Create a copy of FolderSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SearchOutcomeCopyWith<DeckSearchHit, $Res> get decks {
+  
+  return $SearchOutcomeCopyWith<DeckSearchHit, $Res>(_self.decks, (value) {
+    return _then(_self.copyWith(decks: value));
+  });
+}/// Create a copy of FolderSearchResults
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SearchOutcomeCopyWith<CardSearchHit, $Res> get cards {
+  
+  return $SearchOutcomeCopyWith<CardSearchHit, $Res>(_self.cards, (value) {
+    return _then(_self.copyWith(cards: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [FolderSearchResults].
+extension FolderSearchResultsPatterns on FolderSearchResults {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _FolderSearchResults value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _FolderSearchResults() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _FolderSearchResults value)  $default,){
+final _that = this;
+switch (_that) {
+case _FolderSearchResults():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _FolderSearchResults value)?  $default,){
+final _that = this;
+switch (_that) {
+case _FolderSearchResults() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SearchOutcome<DeckSearchHit> decks,  SearchOutcome<CardSearchHit> cards)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _FolderSearchResults() when $default != null:
 return $default(_that.decks,_that.cards);case _:
   return orElse();
 
@@ -198,7 +522,7 @@ return $default(_that.decks,_that.cards);case _:
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SearchOutcome<DeckSearchHit> decks,  SearchOutcome<CardSearchHit> cards)  $default,) {final _that = this;
 switch (_that) {
-case _ShelfSearchResults():
+case _FolderSearchResults():
 return $default(_that.decks,_that.cards);case _:
   throw StateError('Unexpected subclass');
 
@@ -218,7 +542,7 @@ return $default(_that.decks,_that.cards);case _:
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SearchOutcome<DeckSearchHit> decks,  SearchOutcome<CardSearchHit> cards)?  $default,) {final _that = this;
 switch (_that) {
-case _ShelfSearchResults() when $default != null:
+case _FolderSearchResults() when $default != null:
 return $default(_that.decks,_that.cards);case _:
   return null;
 
@@ -230,24 +554,24 @@ return $default(_that.decks,_that.cards);case _:
 /// @nodoc
 
 
-class _ShelfSearchResults extends ShelfSearchResults {
-  const _ShelfSearchResults({required this.decks, required this.cards}): super._();
+class _FolderSearchResults extends FolderSearchResults {
+  const _FolderSearchResults({required this.decks, required this.cards}): super._();
   
 
 @override final  SearchOutcome<DeckSearchHit> decks;
 @override final  SearchOutcome<CardSearchHit> cards;
 
-/// Create a copy of ShelfSearchResults
+/// Create a copy of FolderSearchResults
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ShelfSearchResultsCopyWith<_ShelfSearchResults> get copyWith => __$ShelfSearchResultsCopyWithImpl<_ShelfSearchResults>(this, _$identity);
+_$FolderSearchResultsCopyWith<_FolderSearchResults> get copyWith => __$FolderSearchResultsCopyWithImpl<_FolderSearchResults>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShelfSearchResults&&(identical(other.decks, decks) || other.decks == decks)&&(identical(other.cards, cards) || other.cards == cards));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FolderSearchResults&&(identical(other.decks, decks) || other.decks == decks)&&(identical(other.cards, cards) || other.cards == cards));
 }
 
 
@@ -258,15 +582,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'ShelfSearchResults(decks: $decks, cards: $cards)';
+    return 'FolderSearchResults(decks: $decks, cards: $cards)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$ShelfSearchResultsCopyWith<$Res> implements $ShelfSearchResultsCopyWith<$Res> {
-  factory _$ShelfSearchResultsCopyWith(_ShelfSearchResults value, $Res Function(_ShelfSearchResults) _then) = __$ShelfSearchResultsCopyWithImpl;
+abstract mixin class _$FolderSearchResultsCopyWith<$Res> implements $FolderSearchResultsCopyWith<$Res> {
+  factory _$FolderSearchResultsCopyWith(_FolderSearchResults value, $Res Function(_FolderSearchResults) _then) = __$FolderSearchResultsCopyWithImpl;
 @override @useResult
 $Res call({
  SearchOutcome<DeckSearchHit> decks, SearchOutcome<CardSearchHit> cards
@@ -277,24 +601,24 @@ $Res call({
 
 }
 /// @nodoc
-class __$ShelfSearchResultsCopyWithImpl<$Res>
-    implements _$ShelfSearchResultsCopyWith<$Res> {
-  __$ShelfSearchResultsCopyWithImpl(this._self, this._then);
+class __$FolderSearchResultsCopyWithImpl<$Res>
+    implements _$FolderSearchResultsCopyWith<$Res> {
+  __$FolderSearchResultsCopyWithImpl(this._self, this._then);
 
-  final _ShelfSearchResults _self;
-  final $Res Function(_ShelfSearchResults) _then;
+  final _FolderSearchResults _self;
+  final $Res Function(_FolderSearchResults) _then;
 
-/// Create a copy of ShelfSearchResults
+/// Create a copy of FolderSearchResults
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? decks = null,Object? cards = null,}) {
-  return _then(_ShelfSearchResults(
+  return _then(_FolderSearchResults(
 decks: null == decks ? _self.decks : decks // ignore: cast_nullable_to_non_nullable
 as SearchOutcome<DeckSearchHit>,cards: null == cards ? _self.cards : cards // ignore: cast_nullable_to_non_nullable
 as SearchOutcome<CardSearchHit>,
   ));
 }
 
-/// Create a copy of ShelfSearchResults
+/// Create a copy of FolderSearchResults
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -303,7 +627,7 @@ $SearchOutcomeCopyWith<DeckSearchHit, $Res> get decks {
   return $SearchOutcomeCopyWith<DeckSearchHit, $Res>(_self.decks, (value) {
     return _then(_self.copyWith(decks: value));
   });
-}/// Create a copy of ShelfSearchResults
+}/// Create a copy of FolderSearchResults
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

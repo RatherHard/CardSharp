@@ -43,11 +43,36 @@ class SearchService {
           descriptionRanges: descriptionRanges,
           cardCount: deck.cardCount,
           color: deck.color,
+          folderName: deck.folderName,
         ),
       );
     }
 
     return SearchOutcome<DeckSearchHit>(hits: hits, totalMatches: total);
+  }
+
+  /// 按名字搜文件夹（`decisions-folders.md` F17）。
+  SearchOutcome<FolderSearchHit> searchFolders(List<FolderSource> folders, String keyword) {
+    final String query = keyword.trim();
+    if (query.isEmpty) {
+      return const SearchOutcome<FolderSearchHit>(hits: <FolderSearchHit>[], totalMatches: 0);
+    }
+
+    final List<FolderSearchHit> hits = <FolderSearchHit>[];
+    int total = 0;
+    for (final FolderSource folder in folders) {
+      final List<MatchRange> nameRanges = findAll(folder.name, query);
+      if (nameRanges.isEmpty) {
+        continue;
+      }
+      total++;
+      if (hits.length >= hitLimit) {
+        continue;
+      }
+      hits.add(FolderSearchHit(folderId: folder.id, name: folder.name, nameRanges: nameRanges));
+    }
+
+    return SearchOutcome<FolderSearchHit>(hits: hits, totalMatches: total);
   }
 
   /// 按明文 + 暗文搜卡片。明文命中优先展示，否则展示暗文命中。
@@ -90,6 +115,7 @@ class SearchService {
             field: inPlaintext ? CardMatchField.plaintext : CardMatchField.ciphertext,
             text: inPlaintext ? card.plaintext : card.ciphertext,
             ranges: inPlaintext ? plainRanges : cipherRanges,
+            folderName: source.folderName,
           ),
         );
       }
