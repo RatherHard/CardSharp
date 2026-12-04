@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
+import '../../../support/deck_actions.dart';
+
 Future<void> _pumpDetail(
   WidgetTester tester, {
   required Deck deck,
@@ -200,7 +202,9 @@ void main() {
       cards: <Card>[_card('c1', '第一张卡片', '答案一', 0), _card('c2', '第二张卡片', '答案二', 1)],
     );
 
-    await tester.tap(find.byKey(const ValueKey<String>('multi_select_enter')));
+    // 多选入口收在右上角「＋」菜单里。
+    await openDeckActions(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('deck_action_multi')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('deck_card_c1')));
     await tester.pumpAndSettle();
@@ -216,10 +220,11 @@ void main() {
   testWidgets('没有卡片时多选入口不可点', (WidgetTester tester) async {
     await _pumpDetail(tester, deck: deckWithDescription);
 
-    final TextButton button = tester.widget<TextButton>(
-      find.byKey(const ValueKey<String>('multi_select_enter')),
+    await openDeckActions(tester);
+    final MenuItemButton multi = tester.widget<MenuItemButton>(
+      find.byKey(const ValueKey<String>('deck_action_multi')),
     );
-    expect(button.onPressed, isNull);
+    expect(multi.onPressed, isNull);
   });
 
   testWidgets('本集搜索：明文命中后出现结果项', (WidgetTester tester) async {
@@ -314,8 +319,8 @@ void main() {
     expect(find.byKey(const ValueKey<String>('deck_title_toggle')), findsNothing);
   });
 
-  testWidgets('窄屏 360dp + 长标题：右上角「导入封面」「多选」不撑破 AppBar', (WidgetTester tester) async {
-    // 真机宽度按 360dp 算是本项目的下限；AppBar 里塞两个文字按钮后最容易在这里溢出。
+  testWidgets('窄屏 360dp + 长标题：右上角「＋」不撑破 AppBar', (WidgetTester tester) async {
+    // 真机宽度按 360dp 算是本项目的下限；三个动作收进「＋」之后这里只剩一个图标。
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(() {
@@ -328,8 +333,10 @@ void main() {
       deck: const Deck(id: '1', title: '一个很长很长的卡片集标题用来挤压导航栏'),
     );
 
-    expect(find.byKey(const ValueKey<String>('deck_cover_import')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('multi_select_enter')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('deck_actions_menu')), findsOneWidget);
+    // 菜单打开后也不该溢出。
+    await openDeckActions(tester);
+    expect(find.byKey(const ValueKey<String>('deck_action_multi')), findsOneWidget);
     // 溢出会以 FlutterError 形式挂在测试上，这里显式取出并断言没有。
     expect(tester.takeException(), isNull);
   });

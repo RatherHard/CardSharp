@@ -222,54 +222,67 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         ),
       ];
     }
+    // 三个动作收进「＋」下拉：导入封面、多选、社区投放。
     // 社区入口三态：本地未推送 → 发布；自己的仓库 → 推送更新；
-    // 从社区下载的他人仓库 → 只能改本地后提交 PR，这里禁用并给出提示。
-    final Widget communityAction;
+    // 从社区下载的他人仓库 → 只能改本地后提交 PR，这里禁用并给出说明。
+    final bool isDownloaded = communityState.isDownloaded;
+    final String communityLabel;
+    final VoidCallback? communityOnPressed;
     switch (communityState.status) {
       case CommunityDeckStatus.published:
       case CommunityDeckStatus.downloadedFromSelf:
-        communityAction = IconButton(
-          key: const ValueKey<String>('deck_community_action'),
-          tooltip: AppStringsCommunity.communityPushAction,
-          onPressed: () => _pushToCommunity(deck, cards, communityState.repo!),
-          icon: const Icon(Icons.cloud_upload_outlined),
-        );
+        communityLabel = AppStringsCommunity.communityPushAction;
+        communityOnPressed = () => _pushToCommunity(deck, cards, communityState.repo!);
       case CommunityDeckStatus.downloadedFromOther:
-        communityAction = const IconButton(
-          key: ValueKey<String>('deck_community_action'),
-          tooltip: AppStringsCommunity.communityPushRequiresPr,
-          onPressed: null,
-          icon: Icon(Icons.cloud_off_outlined),
-        );
+        communityLabel = AppStringsCommunity.communityPushRequiresPr;
+        communityOnPressed = null;
       case CommunityDeckStatus.unpublished:
-        communityAction = IconButton(
-          key: const ValueKey<String>('deck_community_action'),
-          tooltip: AppStringsCommunity.communityPublishAction,
-          onPressed: () => _publishToCommunity(deck, cards),
-          icon: const Icon(Icons.public),
-        );
+        communityLabel = AppStringsCommunity.communityPublishAction;
+        communityOnPressed = () => _publishToCommunity(deck, cards);
     }
+
     return <Widget>[
-      communityAction,
-      // 图片导入入口放在「多选」旁边。本期只导入封面：后端 `decks` 契约里没有封面图
-      // 字段，图片先由 `FileDeckCoverService` 存在本机；接入后端时换成服务端上传即可，
-      // 这一层只依赖 `DeckCoverService` 端口，页面不用改。
-      // 从社区下载的卡片集内容/外观固定为社区快照，不提供本地导入封面。
-      if (!communityState.isDownloaded)
-        TextButton(
-          key: const ValueKey<String>('deck_cover_import'),
-          onPressed: () => _pickCoverImage(deck),
-          child: const Text(AppStrings.deckCoverImportAction),
+      MenuAnchor(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll<Color>(
+            Theme.of(context).colorScheme.surfaceContainerHigh,
+          ),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
         ),
-      TextButton(
-        key: const ValueKey<String>('multi_select_enter'),
-        onPressed: cards.isEmpty
-            ? null
-            : () => setState(() {
-                _selecting = true;
-                _selected.clear();
-              }),
-        child: const Text(AppStrings.multiSelectEnter),
+        menuChildren: <Widget>[
+          if (!isDownloaded)
+            MenuItemButton(
+              key: const ValueKey<String>('deck_action_cover'),
+              leadingIcon: const Icon(Icons.image_outlined, size: 20),
+              onPressed: () => _pickCoverImage(deck),
+              child: const Text(AppStrings.deckCoverImportAction),
+            ),
+          MenuItemButton(
+            key: const ValueKey<String>('deck_action_multi'),
+            leadingIcon: const Icon(Icons.checklist, size: 20),
+            onPressed: cards.isEmpty
+                ? null
+                : () => setState(() {
+                    _selecting = true;
+                    _selected.clear();
+                  }),
+            child: const Text(AppStrings.multiSelectEnter),
+          ),
+          MenuItemButton(
+            key: const ValueKey<String>('deck_action_community'),
+            leadingIcon: const Icon(Icons.public, size: 20),
+            onPressed: communityOnPressed,
+            child: Text(communityLabel),
+          ),
+        ],
+        builder: (BuildContext context, MenuController controller, Widget? _) => IconButton(
+          key: const ValueKey<String>('deck_actions_menu'),
+          tooltip: AppStrings.deckActionsTooltip,
+          onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+          icon: const Icon(Icons.add),
+        ),
       ),
     ];
   }

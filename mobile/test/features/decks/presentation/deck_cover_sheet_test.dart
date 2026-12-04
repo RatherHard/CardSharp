@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
+import '../../../support/deck_actions.dart';
+
 /// 假封面服务：记住调用、返回预设路径，用于验证「长按封面 → 菜单 → 选图」的接线。
 class _FakeDeckCoverService implements DeckCoverService {
   _FakeDeckCoverService({this.savedPath});
@@ -116,15 +118,16 @@ void main() {
     expect(service.removeCalls, <String>['1']);
   });
 
-  testWidgets('右上角「导入封面」按钮和「多选」并排，点击会调用封面服务', (WidgetTester tester) async {
+  testWidgets('「导入封面」收在右上角「＋」菜单里，点了会调用封面服务', (WidgetTester tester) async {
     final File cover = _tempCover();
     final _FakeDeckCoverService service = _FakeDeckCoverService(savedPath: cover.path);
     await _pumpDetail(tester, service);
 
-    expect(find.byKey(const ValueKey<String>('deck_cover_import')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('multi_select_enter')), findsOneWidget);
+    await openDeckActions(tester);
+    expect(find.byKey(const ValueKey<String>('deck_action_cover')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('deck_action_multi')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey<String>('deck_cover_import')));
+    await tester.tap(find.byKey(const ValueKey<String>('deck_action_cover')));
     await tester.pumpAndSettle();
 
     expect(service.pickCalls, <String>['1']);

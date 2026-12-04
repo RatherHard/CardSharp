@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../support/fake_community_repository.dart';
+import '../../../support/deck_actions.dart';
 
 /// 卡片集详情页 → 社区：发布一次、再推送更新（决策 D3/D11 的端到端链路）。
 void main() {
@@ -58,12 +59,10 @@ void main() {
   testWidgets('未发布时点社区按钮：确认后发布，按钮变成推送', (WidgetTester tester) async {
     final FakeCommunityRepository community = await pumpDetail(tester);
 
-    expect(
-      tester.widget<IconButton>(find.byKey(const ValueKey<String>('deck_community_action'))).icon,
-      isA<Icon>().having((Icon icon) => icon.icon, 'icon', Icons.public),
-    );
-
-    await tester.tap(find.byKey(const ValueKey<String>('deck_community_action')));
+    // 社区投放收在「＋」菜单里：先点开，再点这一项。
+    await openDeckActions(tester);
+    expect(find.text(AppStringsCommunity.communityPublishAction), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('deck_action_community')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('deck_community_confirm_ok')));
     await tester.pumpAndSettle();
@@ -78,10 +77,9 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      tester.widget<IconButton>(find.byKey(const ValueKey<String>('deck_community_action'))).icon,
-      isA<Icon>().having((Icon icon) => icon.icon, 'icon', Icons.cloud_upload_outlined),
-    );
+
+    await openDeckActions(tester);
+    expect(find.text(AppStringsCommunity.communityPushAction), findsOneWidget);
   });
 
   testWidgets('已发布后点社区按钮：推送更新让版本号 +1', (WidgetTester tester) async {
@@ -107,7 +105,8 @@ void main() {
     await tester.pumpAndSettle();
     await pumpDetailWith(tester, community);
 
-    await tester.tap(find.byKey(const ValueKey<String>('deck_community_action')));
+    await openDeckActions(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('deck_action_community')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('deck_community_confirm_ok')));
     await tester.pumpAndSettle();
