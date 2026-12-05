@@ -144,7 +144,7 @@ void main() {
     test('发布后进入「我的仓库」、卡数正确、按 sourceDeckId 能反查', () async {
       final CommunityRepo repo = await repository.publishRepo(draft());
 
-      final List<CommunityRepo> owned = await repository.fetchOwnedRepos('community-test1');
+      final List<CommunityRepo> owned = await repository.fetchReposByAuthor('community-test1');
       expect(owned.map((CommunityRepo item) => item.id), <String>[repo.id]);
       expect(owned.single.title, 'N2 核心词汇 · 环境篇');
       expect(owned.single.cardCount, 2);

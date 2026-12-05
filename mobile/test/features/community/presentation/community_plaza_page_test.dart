@@ -1,4 +1,5 @@
 import 'package:cardsharp/core/di/repository_providers.dart';
+import 'package:cardsharp/core/l10n/app_strings.dart';
 import 'package:cardsharp/features/cards/domain/card.dart';
 import 'package:cardsharp/features/community/application/community_providers.dart';
 import 'package:cardsharp/features/community/domain/community_repo.dart';
@@ -72,7 +73,9 @@ void main() {
     expect(find.text('N2 核心词汇 · 环境篇'), findsOneWidget);
     expect(find.text('N2 核心词汇 · 职场篇'), findsOneWidget);
     expect(find.text('环境话题的常见词汇。'), findsNWidgets(2));
-    expect(find.text('community-test1 · 3 张卡片'), findsOneWidget);
+    // 作者名与卡片数拆成两段（作者名单独可点），所以分别断言。
+    expect(find.text('community-test1'), findsOneWidget);
+    expect(find.text(AppStringsCommunity.communityAuthorCountInline(3)), findsNWidgets(2));
     expect(find.text('收藏 0 · 下载 0'), findsNWidgets(2));
     expect(find.byKey(const ValueKey<String>('community_repo_repo-1')), findsOneWidget);
   });
@@ -96,7 +99,7 @@ void main() {
     expect(find.text('收藏 0 · 下载 0'), findsOneWidget);
   });
 
-  testWidgets('自己的仓库也可以收藏', (WidgetTester tester) async {
+  testWidgets('自己的仓库不显示收藏按钮', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -106,14 +109,9 @@ void main() {
     );
     await _pumpPlaza(tester, repository);
 
-    final IconButton button = tester.widget<IconButton>(
-      find.byKey(const ValueKey<String>('community_star_button_repo-1')),
-    );
-    expect(button.onPressed, isNotNull);
-
-    await tester.tap(find.byKey(const ValueKey<String>('community_star_button_repo-1')));
-    await tester.pumpAndSettle();
-    expect(find.text('收藏 1 · 下载 0'), findsOneWidget);
+    // 维护者 2026-12-05：自己的仓库不允许收藏，界面上直接不出现星标。
+    expect(find.byKey(const ValueKey<String>('community_star_button_repo-1')), findsNothing);
+    expect(find.text('收藏 0 · 下载 0'), findsOneWidget);
   });
 
   testWidgets('广场为空时显示空态', (WidgetTester tester) async {
@@ -142,12 +140,18 @@ void main() {
     expect(find.text('N2 核心词汇 · 职场篇'), findsOneWidget);
     expect(find.text('N2 核心词汇 · 环境篇'), findsNothing);
 
+    // 作者命中：只出现在「作者」段，不再混进卡片集列表。
     await tester.enterText(
       find.byKey(const ValueKey<String>('community_search_field')),
       'community-test1',
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('community_repo_repo-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('community_section_authors')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('community_author_hit_community-test1')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('community_repo_repo-1')), findsNothing);
     expect(find.byKey(const ValueKey<String>('community_repo_repo-2')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('community_search_clear')));

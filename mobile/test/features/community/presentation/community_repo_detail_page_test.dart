@@ -88,7 +88,11 @@ void main() {
 
     // AppBar 标题与头部标题都用仓库名，因此出现两处。
     expect(find.text('N2 核心词汇 · 环境篇'), findsNWidgets(2));
-    expect(find.text('@community-test1'), findsOneWidget);
+    // 作者行现在带「作者：」前缀且可点（进创作者主页）。
+    expect(
+      find.text(AppStringsCommunity.communityDetailAuthorLine('community-test1')),
+      findsOneWidget,
+    );
     expect(find.text('环境话题的常见词汇。'), findsOneWidget);
     expect(find.text('收藏 0 · 下载 0'), findsOneWidget);
     expect(find.text('環境'), findsOneWidget);
@@ -100,20 +104,23 @@ void main() {
     expect(find.byKey(const ValueKey<String>('community_push_button')), findsNothing);
   });
 
-  testWidgets('自己的仓库：收藏可点；内容不在书架上时可添加到书架', (WidgetTester tester) async {
+  testWidgets('自己的仓库：不显示收藏按钮，副本不在书架时按钮是「取回到书架」', (WidgetTester tester) async {
     final FakeCommunityRepository repository = FakeCommunityRepository(
       repos: <CommunityRepo>[_repo(authorId: 'test')],
     );
     await _pumpDetail(tester, repository);
 
-    final FilledButton starButton = tester.widget<FilledButton>(
-      find.byKey(const ValueKey<String>('community_star_button')),
+    // 维护者 2026-12-05：自己的仓库不显示星标；下载能力保留（本地丢了可以取回）。
+    expect(find.byKey(const ValueKey<String>('community_star_button')), findsNothing);
+    expect(find.text(AppStringsCommunity.communityOwnRepoLine(1)), findsOneWidget);
+    final FilledButton restoreButton = tester.widget<FilledButton>(
+      find.byKey(const ValueKey<String>('community_download_button')),
     );
-    expect(starButton.onPressed, isNotNull);
-    expect(find.text(AppStringsCommunity.communityDetailAddToShelf), findsOneWidget);
+    expect(restoreButton.onPressed, isNotNull);
+    expect(find.text(AppStringsCommunity.communityOwnShelfRestore), findsOneWidget);
   });
 
-  testWidgets('自己的仓库内容在书架上时，按钮显示「已添加到书架」并禁用', (WidgetTester tester) async {
+  testWidgets('自己的仓库内容在书架上时，按钮显示「本地已有这份卡片集」并禁用', (WidgetTester tester) async {
     final AppDatabase db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final LocalDeckRepository decks = LocalDeckRepository(db);
@@ -127,7 +134,7 @@ void main() {
       find.byKey(const ValueKey<String>('community_download_button')),
     );
     expect(addButton.onPressed, isNull);
-    expect(find.text(AppStringsCommunity.communityDetailAddedToShelf), findsOneWidget);
+    expect(find.text(AppStringsCommunity.communityOwnShelfPresent), findsOneWidget);
   });
 
   testWidgets('点收藏后按钮变「已收藏」，计数 +1', (WidgetTester tester) async {
@@ -190,7 +197,8 @@ void main() {
     );
     await _pumpDetail(tester, missingLocal);
     expect(find.byKey(const ValueKey<String>('repo_detail_status')), findsOneWidget);
-    expect(find.text(AppStringsCommunity.communityStatusLocalDeckMissing), findsOneWidget);
+    // 自己的仓库统一说「这是你发布的仓库」，不再区分本地卡片集在不在。
+    expect(find.text(AppStringsCommunity.communityOwnRepoLine(1)), findsOneWidget);
 
     // 源卡片集还在书架：显示已上传版本号。
     final AppDatabase db = AppDatabase(NativeDatabase.memory());
@@ -201,7 +209,7 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await _pumpDetail(tester, withLocal, database: db);
-    expect(find.text(AppStringsCommunity.communityStatusPublished(1)), findsOneWidget);
+    expect(find.text(AppStringsCommunity.communityOwnRepoLine(1)), findsOneWidget);
   });
 
   testWidgets('空仓库显示空卡片提示', (WidgetTester tester) async {

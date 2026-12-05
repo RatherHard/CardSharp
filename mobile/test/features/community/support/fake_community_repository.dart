@@ -31,6 +31,9 @@ class FakeCommunityRepository implements CommunityRepository {
   /// 置 true 后下一次查询抛错，用来验证错误态与重试。
   bool shouldFail = false;
 
+  /// 置 true 后 setStar 抛错，用来验证收藏失败回滚。
+  bool failStar = false;
+
   /// fetchRepos 被调用次数（重试测试用）。
   int fetchCalls = 0;
 
@@ -79,7 +82,8 @@ class FakeCommunityRepository implements CommunityRepository {
   }
 
   @override
-  Future<List<CommunityRepo>> fetchOwnedRepos(String authorId, {String? viewerId}) async {
+  Future<List<CommunityRepo>> fetchReposByAuthor(String authorId, {String? viewerId}) async {
+    if (shouldFail) throw StateError('作者主页加载失败（测试）');
     return <CommunityRepo>[
       for (final CommunityRepo repo in _repos)
         if (repo.authorId == authorId) _compose(repo, viewerId: viewerId),
@@ -199,6 +203,7 @@ class FakeCommunityRepository implements CommunityRepository {
     required String userId,
     required bool starred,
   }) async {
+    if (failStar) throw StateError('收藏写入失败（测试）');
     final CommunityRepo repo = _require(repoId);
     final Set<String> users = _stars.putIfAbsent(repoId, () => <String>{});
     if (starred) {
