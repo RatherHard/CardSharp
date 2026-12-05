@@ -16,6 +16,9 @@ enum CommunityFailure {
 
   /// 这份本地卡片集已经发布过（同一 `sourceDeckId` 只能有一个仓库）。
   alreadyPublished,
+
+  /// 想收藏自己发布的仓库（维护者 2026-12-05：自己的仓库不显示星标，也不允许收藏）。
+  selfStar,
 }
 
 /// 社区操作失败。
@@ -60,7 +63,7 @@ abstract interface class CommunityRepository {
   Future<List<CommunityRepoCard>> fetchRepoCards(String repoId);
 
   /// 「我的仓库」：当前用户发布的仓库，按更新倒序。
-  Future<List<CommunityRepo>> fetchOwnedRepos(String authorId, {String? viewerId});
+  Future<List<CommunityRepo>> fetchReposByAuthor(String authorId, {String? viewerId});
 
   /// 「我 star 的」：当前用户收藏过的仓库，按收藏时间倒序。
   Future<List<CommunityRepo>> fetchStarredRepos(String userId);

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../application/community_providers.dart';
 import '../domain/community_repo.dart';
+import 'author_page.dart';
 import 'widgets/community_plaza_row.dart';
 import 'widgets/community_state_views.dart';
 
@@ -71,36 +72,65 @@ class _CommunityPlazaPageState extends ConsumerState<CommunityPlazaPage> {
   }
 
   Widget _buildList(CommunityRepoListState state) {
-    final List<CommunityRepo> repos = _filter(state.repos);
-    if (repos.isEmpty) {
-      return _keyword.isEmpty
+    // 收藏状态读共享覆盖层：一处点星标，所有页面同帧变（不再失效重读）。
+    final Map<String, ({bool starred, int count})> overrides = ref.watch(
+      communityStarControllerProvider,
+    );
+    if (_keyword.isEmpty) {
+      return state.repos.isEmpty
           ? const _EmptyPlaza()
-          : const _EmptySearchResult(key: ValueKey<String>('community_search_no_result'));
+          : _PlazaList(
+              viewerId: ref.watch(communityUserIdProvider),
+              repos: <CommunityRepo>[
+                for (final CommunityRepo repo in state.repos) applyStarOverride(repo, overrides),
+              ],
+              hasMore: state.hasMore,
+              loadingMore: state.loadingMore,
+              onLoadMore: () => ref.read(communityPlazaControllerProvider.notifier).loadMore(),
+              onToggleStar: (CommunityRepo repo) => _toggleStar(repo),
+            );
     }
-    return _PlazaList(
-      repos: repos,
-      hasMore: state.hasMore,
-      loadingMore: state.loadingMore,
-      onLoadMore: () => ref.read(communityPlazaControllerProvider.notifier).loadMore(),
+    // 关键词搜索：作者与卡片集分开列，和首页搜索的「文件夹 / 卡片集 / 卡片」分区一致。
+    final List<CommunityRepo> repoHits = <CommunityRepo>[
+      for (final CommunityRepo repo in _repoFilter(state.repos)) applyStarOverride(repo, overrides),
+    ];
+    final List<CommunityRepo> authorHits = _authorHits(state.repos);
+    if (repoHits.isEmpty && authorHits.isEmpty) {
+      return const _EmptySearchResult(key: ValueKey<String>('community_search_no_result'));
+    }
+    return _CommunitySearchResults(
+      viewerId: ref.watch(communityUserIdProvider),
+      authors: authorHits,
+      repos: repoHits,
+      onOpenAuthor: (CommunityRepo repo) =>
+          context.push<void>(authorPath(repo.authorId, repo.authorName)),
+      onOpenRepo: (CommunityRepo repo) => context.push<void>('/repo/${repo.id}'),
       onToggleStar: (CommunityRepo repo) => _toggleStar(repo),
     );
   }
 
-  List<CommunityRepo> _filter(List<CommunityRepo> repos) {
-    if (_keyword.isEmpty) {
-      return repos;
-    }
+  /// 卡片集命中：只看标题与简介（作者走单独一段）。
+  List<CommunityRepo> _repoFilter(List<CommunityRepo> repos) {
     final String needle = _keyword.toLowerCase();
     return <CommunityRepo>[
       for (final CommunityRepo repo in repos)
-        if (_matches(repo, needle)) repo,
+        if (repo.title.toLowerCase().contains(needle) ||
+            repo.description.toLowerCase().contains(needle))
+          repo,
     ];
   }
 
-  bool _matches(CommunityRepo repo, String needle) {
-    return repo.title.toLowerCase().contains(needle) ||
-        repo.description.toLowerCase().contains(needle) ||
-        repo.authorName.toLowerCase().contains(needle);
+  /// 作者命中：按作者去重，每个作者只留一条（用他最近更新的那个仓库代表）。
+  List<CommunityRepo> _authorHits(List<CommunityRepo> repos) {
+    final String needle = _keyword.toLowerCase();
+    final Set<String> seen = <String>{};
+    final List<CommunityRepo> hits = <CommunityRepo>[];
+    for (final CommunityRepo repo in repos) {
+      if (!repo.authorName.toLowerCase().contains(needle)) continue;
+      if (!seen.add(repo.authorId)) continue;
+      hits.add(repo);
+    }
+    return hits;
   }
 
   Future<void> _toggleStar(CommunityRepo repo) async {
@@ -175,6 +205,7 @@ class _PlazaSearchBar extends StatelessWidget {
 
 class _PlazaList extends StatelessWidget {
   const _PlazaList({
+    required this.viewerId,
     required this.repos,
     required this.hasMore,
     required this.loadingMore,
@@ -182,6 +213,7 @@ class _PlazaList extends StatelessWidget {
     required this.onToggleStar,
   });
 
+  final String? viewerId;
   final List<CommunityRepo> repos;
   final bool hasMore;
   final bool loadingMore;
@@ -210,8 +242,10 @@ class _PlazaList extends StatelessWidget {
           final CommunityRepo repo = repos[index];
           return CommunityPlazaRow(
             repo: repo,
+            showStar: !repo.isOwnedBy(viewerId),
             onTap: () => context.push<void>('/repo/${repo.id}'),
             onToggleStar: () => onToggleStar(repo),
+            onTapAuthor: () => context.push<void>(authorPathOf(repo)),
           );
         },
       ),
@@ -257,6 +291,146 @@ class _EmptySearchResult extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 搜索结果：作者一段、卡片集一段。
+///
+/// 与首页搜索「文件夹 / 卡片集 / 卡片」的分区同构：作者名命中不再混进卡片集结果，
+/// 免得搜「test」时既看到人又看到他的每个仓库，分不清在搜什么。
+class _CommunitySearchResults extends StatelessWidget {
+  const _CommunitySearchResults({
+    required this.viewerId,
+    required this.authors,
+    required this.repos,
+    required this.onOpenAuthor,
+    required this.onOpenRepo,
+    required this.onToggleStar,
+  });
+
+  /// 当前账号：用来判断「是不是自己的仓库」。
+  final String? viewerId;
+
+  /// 作者命中，每个作者一条（用其最近更新的仓库代表）。
+  final List<CommunityRepo> authors;
+
+  /// 卡片集命中（标题 / 简介）。
+  final List<CommunityRepo> repos;
+
+  final ValueChanged<CommunityRepo> onOpenAuthor;
+  final ValueChanged<CommunityRepo> onOpenRepo;
+  final ValueChanged<CommunityRepo> onToggleStar;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      key: const ValueKey<String>('community_search_results'),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: <Widget>[
+        if (authors.isNotEmpty) ...<Widget>[
+          _SectionHeader(
+            sectionKey: 'community_section_authors',
+            title: AppStringsCommunity.communitySectionAuthors,
+            count: authors.length,
+          ),
+          for (final CommunityRepo repo in authors)
+            _AuthorHitRow(repo: repo, onTap: () => onOpenAuthor(repo)),
+        ],
+        if (repos.isNotEmpty) ...<Widget>[
+          _SectionHeader(
+            sectionKey: 'community_section_repos',
+            title: AppStringsCommunity.communitySectionRepos,
+            count: repos.length,
+          ),
+          for (final CommunityRepo repo in repos)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CommunityPlazaRow(
+                repo: repo,
+                showStar: !repo.isOwnedBy(viewerId),
+                onTap: () => onOpenRepo(repo),
+                onToggleStar: () => onToggleStar(repo),
+                onTapAuthor: () => onOpenAuthor(repo),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.sectionKey, required this.title, required this.count});
+
+  final String sectionKey;
+  final String title;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      key: ValueKey<String>(sectionKey),
+      padding: const EdgeInsets.only(top: 12, bottom: 6),
+      child: Text(
+        '$title · $count',
+        style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      ),
+    );
+  }
+}
+
+/// 搜索命中的一条作者：点头像区进作者主页。
+class _AuthorHitRow extends StatelessWidget {
+  const _AuthorHitRow({required this.repo, required this.onTap});
+
+  final CommunityRepo repo;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        child: InkWell(
+          key: ValueKey<String>('community_author_hit_${repo.authorId}'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: <Widget>[
+                Icon(Icons.person_outline, size: 22, color: scheme.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(repo.authorName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 2),
+                      Text(
+                        AppStringsCommunity.communityAuthorOpenHint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

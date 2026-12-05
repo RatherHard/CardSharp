@@ -6,6 +6,7 @@ import '../../../core/l10n/app_strings.dart';
 import '../application/community_providers.dart';
 import '../domain/community_repo.dart';
 import 'widgets/community_repo_list.dart';
+import 'author_page.dart';
 import 'widgets/community_repo_row.dart';
 
 /// 卡片页第二页「收藏」：我在社区广场 Star 过的仓库。
@@ -44,7 +45,18 @@ class FavoriteReposPage extends ConsumerWidget {
             key: const ValueKey<String>('favorites_refresh'),
             onRefresh: () async => ref.invalidate(mineStarReposProvider),
             child: CommunityRepoListShell(
-              reposAsync: ref.watch(mineStarReposProvider),
+              // 自己的仓库不可收藏；这里按共享收藏状态过滤，取消收藏后这一行立刻消失。
+              reposAsync: ref.watch(mineStarReposProvider).whenData((List<CommunityRepo> repos) {
+                final String? me = ref.watch(communityUserIdProvider);
+                final Map<String, ({bool starred, int count})> overrides = ref.watch(
+                  communityStarControllerProvider,
+                );
+                return <CommunityRepo>[
+                  for (final CommunityRepo repo in repos)
+                    if (!repo.isOwnedBy(me) && starViewOf(repo, overrides).starred)
+                      applyStarOverride(repo, overrides),
+                ];
+              }),
               listKey: const ValueKey<String>('favorites_list'),
               emptyKey: const ValueKey<String>('favorites_empty'),
               errorKey: const ValueKey<String>('favorites_error'),
@@ -53,8 +65,11 @@ class FavoriteReposPage extends ConsumerWidget {
               emptySubtitle: AppStringsCommunity.communityFavoritesEmptySubtitle,
               errorTitle: AppStringsCommunity.communityFavoritesFailed,
               onRetry: () => ref.invalidate(mineStarReposProvider),
-              rowBuilder: (BuildContext context, CommunityRepo repo) =>
-                  CommunityRepoRow(repo: repo, onTap: () => context.push<void>('/repo/${repo.id}')),
+              rowBuilder: (BuildContext context, CommunityRepo repo) => CommunityRepoRow(
+                repo: repo,
+                onTap: () => context.push<void>('/repo/${repo.id}'),
+                onTapAuthor: () => context.push<void>(authorPathOf(repo)),
+              ),
             ),
           ),
         ),

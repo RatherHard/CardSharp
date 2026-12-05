@@ -96,4 +96,42 @@ abstract final class AppStringsCommunity {
   static const String communitySearchHint = '搜索仓库、简介或作者';
   static const String communitySearchEmptyTitle = '没有找到匹配的仓库';
   static const String communitySearchEmptySubtitle = '换个关键词试试';
+
+  /// 搜索结果分区标题（作者与卡片集分开，和首页搜索一致）。
+  static const String communitySectionAuthors = '作者';
+  static const String communitySectionRepos = '卡片集';
+
+  /// 搜索结果里作者行的副标题。
+  static const String communityAuthorOpenHint = '查看这位创作者的卡片集';
+
+  // ---------------------------------------------------------------- 自己的仓库
+  /// 详情页：自己发布的仓库，说清归属（避免误以为是从社区下载的）。
+  static String communityOwnRepoLine(int version) => '这是你发布的仓库 · v';
+
+  /// 自己仓库的副本还在书架时的按钮文案。
+  static const String communityOwnShelfPresent = '本地已有这份卡片集';
+
+  /// 自己仓库的副本没了：允许取回一份。
+  static const String communityOwnShelfRestore = '取回到书架';
+
+  /// 用例层守卫的错误文案。
+  static const String communitySelfStarForbidden = '不能收藏自己发布的仓库';
+
+  // ---------------------------------------------------------------- 创作者主页
+  static const String communityAuthorEmptyTitle = '这位创作者还没有发布卡片集';
+  static const String communityAuthorEmptySubtitle = '等他发布新内容后再来看看';
+  static const String communityAuthorLoadErrorTitle = '作者主页加载失败';
+
+  /// 行内星标的 tooltip。
+  static const String communityStarTooltip = '收藏';
+
+  /// 作者主页顶部：已发布几个。
+  static String communityAuthorRepoCount(int count) => '已发布 $count 个卡片集';
+
+  /// 列表行里作者名后面的卡片数（作者名单独可点，所以拆成两段文案）。
+  static String communityAuthorCountInline(int cardCount) =>
+      ' · ${AppStrings.deckCardCount(cardCount)}';
+
+  /// 详情页作者行：`作者：xxx`（可点进创作者主页）。
+  static String communityDetailAuthorLine(String author) => '作者：$author';
 }

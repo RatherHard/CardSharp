@@ -7,6 +7,7 @@ import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/domain/auth_state.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/cards/presentation/card_page.dart';
+import '../../features/community/presentation/author_page.dart';
 import '../../features/community/presentation/community_plaza_page.dart';
 import '../../features/community/presentation/community_repo_detail_page.dart';
 import '../../features/community/presentation/my_repos_page.dart';
@@ -54,6 +55,15 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         name: 'community-repo',
         builder: (_, GoRouterState state) =>
             CommunityRepoDetailPage(repoId: state.pathParameters['repoId']!),
+      ),
+      // 创作者主页：同样是顶层全屏路由（维护者 2026-12-05：不加底部 Tab）。
+      GoRoute(
+        path: '/author/:authorId',
+        name: 'community-author',
+        builder: (_, GoRouterState state) => AuthorPage(
+          authorId: state.pathParameters['authorId']!,
+          authorName: state.uri.queryParameters['name'],
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (

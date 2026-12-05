@@ -8,6 +8,7 @@ import '../../decks/domain/deck.dart';
 import '../application/community_providers.dart';
 import '../domain/community_repo.dart';
 import 'widgets/community_repo_list.dart';
+import 'author_page.dart';
 import 'widgets/community_repo_row.dart';
 import 'widgets/community_repo_status.dart';
 
@@ -54,8 +55,10 @@ class _MyRepoRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<Deck>? decks = ref.watch(decksControllerProvider).value?.decks;
     return CommunityRepoRow(
-      repo: repo,
+      repo: applyStarOverride(repo, ref.watch(communityStarControllerProvider)),
       onTap: onTap,
+      // 自己的仓库也能点作者名进自己的主页（维护者 2026-12-05：入口四处一致）。
+      onTapAuthor: () => context.push<void>(authorPathOf(repo)),
       statusLine: communityRepoStatusText(repo: repo, decks: decks),
     );
   }

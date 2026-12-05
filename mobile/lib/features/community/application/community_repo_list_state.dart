@@ -24,15 +24,6 @@ class CommunityRepoListState {
   /// 追加下一页；[cursor] 为 null 表示到底。
   CommunityRepoListState append(List<CommunityRepo> more, {required String? cursor}) =>
       CommunityRepoListState(repos: <CommunityRepo>[...repos, ...more], nextCursor: cursor);
-
-  /// 替换列表里同 id 的一条（star 后用最新计数覆盖；乐观更新也用这个）。
-  CommunityRepoListState replaceRepo(CommunityRepo repo) => CommunityRepoListState(
-    repos: <CommunityRepo>[
-      for (final CommunityRepo item in repos) item.id == repo.id ? repo : item,
-    ],
-    nextCursor: nextCursor,
-    loadingMore: loadingMore,
-  );
 }
 
 /// 当前登录用户 id；未登录为 null。

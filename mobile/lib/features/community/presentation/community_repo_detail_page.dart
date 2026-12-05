@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import '../../../core/di/repository_providers.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../decks/application/decks_controller.dart';
 import '../../decks/domain/deck.dart';
@@ -11,6 +11,7 @@ import '../application/community_providers.dart';
 import '../domain/community_repo.dart';
 import '../domain/community_repo_card.dart';
 import '../domain/community_repository.dart';
+import 'author_page.dart';
 import 'widgets/community_repo_card_row.dart';
 import 'widgets/community_repo_status.dart';
 import 'widgets/community_state_views.dart';
@@ -61,6 +62,8 @@ class _RepoDetail extends ConsumerWidget {
     );
     final CommunityViewerState viewer =
         viewerAsync.value ?? const CommunityViewerState(starred: false);
+    // 收藏状态以共享覆盖层为准（一处改动，各页同帧一致）。
+    final CommunityRepo shown = applyStarOverride(repo, ref.watch(communityStarControllerProvider));
     final bool onShelf = _isOnShelf(ref, viewer, userId);
     final AsyncValue<List<CommunityRepoCard>> cardsAsync = ref.watch(
       communityRepoCardsProvider(repo.id),
@@ -69,8 +72,10 @@ class _RepoDetail extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: <Widget>[
         _Header(
-          repo: repo,
-          starred: viewer.starred,
+          repo: shown,
+          starred: shown.starredByMe,
+          // 自己的仓库不显示星标（维护者 2026-12-05：社区里不区分账号会让人误收藏自己）。
+          showStar: !repo.isOwnedBy(userId),
           onToggleStar: () => _toggleStar(context, ref, userId),
         ),
         const SizedBox(height: 16),
@@ -83,16 +88,18 @@ class _RepoDetail extends ConsumerWidget {
         const SizedBox(height: 20),
         // 自己的仓库显示上传状态（与「我的仓库」列表同口径，D25）。
         if (repo.isOwnedBy(userId)) ...<Widget>[
+          // 自己的仓库：说清「这是你的」而不是「已添加到书架」，免得以为是从别人那下的。
           CommunityRepoStatusLine(
             key: const ValueKey<String>('repo_detail_status'),
-            text: communityRepoStatusText(
-              repo: repo,
-              decks: ref.watch(decksControllerProvider).value?.decks,
-            ),
+            text: AppStringsCommunity.communityOwnRepoLine(shown.version),
           ),
           const SizedBox(height: 16),
         ],
-        _ShelfActionButton(onShelf: onShelf, onAdd: () => _download(context, ref, userId)),
+        _ShelfActionButton(
+          onShelf: onShelf,
+          own: repo.isOwnedBy(userId),
+          onAdd: () => _download(context, ref, userId),
+        ),
         const SizedBox(height: 24),
         Row(
           children: <Widget>[
@@ -161,21 +168,20 @@ class _RepoDetail extends ConsumerWidget {
 
   Future<void> _toggleStar(BuildContext context, WidgetRef ref, String? userId) async {
     if (userId == null) return;
-    final CommunityRepository repository = ref.read(communityRepositoryProvider);
     try {
-      await repository.setStar(repo.id, userId: userId, starred: !_isStarred(ref));
-      ref.invalidate(communityRepoDetailProvider(repo.id));
-      ref.invalidate(communityViewerStateProvider(repo.id));
-      ref.invalidate(mineStarReposProvider);
-      ref.invalidate(mineOwnReposProvider);
-      ref.invalidate(communityPlazaControllerProvider);
+      await ref.read(communityStarControllerProvider.notifier).toggle(repo);
+    } on CommunityException catch (error) {
+      if (!context.mounted) return;
+      _showMessage(
+        context,
+        error.failure == CommunityFailure.selfStar
+            ? AppStringsCommunity.communitySelfStarForbidden
+            : AppStringsCommunity.communityStarFailed,
+      );
     } on Object {
       if (context.mounted) _showMessage(context, AppStringsCommunity.communityStarFailed);
     }
   }
-
-  bool _isStarred(WidgetRef ref) =>
-      ref.read(communityViewerStateProvider(repo.id)).value?.starred ?? false;
 
   Future<void> _download(BuildContext context, WidgetRef ref, String? userId) async {
     if (userId == null) return;
@@ -212,10 +218,18 @@ class _RepoDetail extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.repo, required this.starred, required this.onToggleStar});
+  const _Header({
+    required this.repo,
+    required this.starred,
+    required this.showStar,
+    required this.onToggleStar,
+  });
 
   final CommunityRepo repo;
   final bool starred;
+
+  /// 自己的仓库不显示星标。
+  final bool showStar;
   final VoidCallback onToggleStar;
 
   @override
@@ -240,9 +254,17 @@ class _Header extends StatelessWidget {
             children: <Widget>[
               Text(repo.title, style: theme.textTheme.titleMedium),
               const SizedBox(height: 2),
-              Text(
-                '${AppStringsCommunity.communityDetailAuthorPrefix}${repo.authorName}',
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              // 作者名可点：进创作者主页（顶层全屏路由，维护者 2026-12-05）。
+              InkWell(
+                key: const ValueKey<String>('community_author_detail'),
+                onTap: () => context.push<void>(authorPathOf(repo)),
+                child: Text(
+                  AppStringsCommunity.communityDetailAuthorLine(repo.authorName),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -255,20 +277,22 @@ class _Header extends StatelessWidget {
                 AppStringsCommunity.communityRepoStats(repo.starCount, repo.downloadCount),
                 style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
-              const SizedBox(height: 6),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey<String>('community_star_button'),
-                  onPressed: onToggleStar,
-                  icon: Icon(starred ? Icons.star_rounded : Icons.star_border_rounded, size: 18),
-                  label: Text(
-                    starred
-                        ? AppStringsCommunity.communityDetailStarred
-                        : AppStringsCommunity.communityDetailStar,
+              if (showStar) ...<Widget>[
+                const SizedBox(height: 6),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.tonalIcon(
+                    key: const ValueKey<String>('community_star_button'),
+                    onPressed: onToggleStar,
+                    icon: Icon(starred ? Icons.star_rounded : Icons.star_border_rounded, size: 18),
+                    label: Text(
+                      starred
+                          ? AppStringsCommunity.communityDetailStarred
+                          : AppStringsCommunity.communityDetailStar,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -279,21 +303,30 @@ class _Header extends StatelessWidget {
 
 /// 详情页唯一的动作：添加到书架 / 已添加到书架。
 class _ShelfActionButton extends StatelessWidget {
-  const _ShelfActionButton({required this.onShelf, required this.onAdd});
+  const _ShelfActionButton({required this.onShelf, required this.onAdd, this.own = false});
 
   final bool onShelf;
   final VoidCallback onAdd;
 
+  /// 自己的仓库：文案换成「取回到书架 / 本地已有」，语义是恢复副本而不是下载别人的。
+  final bool own;
+
   @override
   Widget build(BuildContext context) {
+    final String label;
+    if (own) {
+      label = onShelf
+          ? AppStringsCommunity.communityOwnShelfPresent
+          : AppStringsCommunity.communityOwnShelfRestore;
+    } else {
+      label = onShelf
+          ? AppStringsCommunity.communityDetailAddedToShelf
+          : AppStringsCommunity.communityDetailAddToShelf;
+    }
     return FilledButton(
       key: const ValueKey<String>('community_download_button'),
       onPressed: onShelf ? null : onAdd,
-      child: Text(
-        onShelf
-            ? AppStringsCommunity.communityDetailAddedToShelf
-            : AppStringsCommunity.communityDetailAddToShelf,
-      ),
+      child: Text(label),
     );
   }
 }

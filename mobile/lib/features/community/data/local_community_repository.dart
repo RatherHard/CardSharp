@@ -88,7 +88,7 @@ class LocalCommunityRepository implements CommunityRepository {
   }
 
   @override
-  Future<List<CommunityRepo>> fetchOwnedRepos(String authorId, {String? viewerId}) async {
+  Future<List<CommunityRepo>> fetchReposByAuthor(String authorId, {String? viewerId}) async {
     final List<CommunityRepoRow> rows =
         await (_db.select(_db.communityRepos)
               ..where((CommunityRepos t) => t.authorId.equals(authorId) & t.deletedAt.isNull())

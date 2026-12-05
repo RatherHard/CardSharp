@@ -14,12 +14,20 @@ class CommunityPlazaRow extends StatelessWidget {
     required this.repo,
     required this.onTap,
     required this.onToggleStar,
+    this.onTapAuthor,
+    this.showStar = true,
     super.key,
   });
 
   final CommunityRepo repo;
   final VoidCallback onTap;
   final VoidCallback onToggleStar;
+
+  /// 点作者名进创作者主页；null 表示不可点（保持纯展示）。
+  final VoidCallback? onTapAuthor;
+
+  /// 自己的仓库不显示星标（维护者 2026-12-05）。
+  final bool showStar;
 
   @override
   Widget build(BuildContext context) {
@@ -64,11 +72,31 @@ class CommunityPlazaRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      AppStringsCommunity.communityRepoMeta(repo.authorName, repo.cardCount),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    // 作者名单独一段、可点进创作者主页；卡片数跟在后面
+                    // （拆成两段文案，避免在一行文字里做「只有作者名可点」的富文本手势）。
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: InkWell(
+                            key: ValueKey<String>('community_author_${repo.authorId}'),
+                            onTap: onTapAuthor,
+                            child: Text(
+                              repo.authorName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary),
+                            ),
+                          ),
+                        ),
+                        Text(
+                          AppStringsCommunity.communityAuthorCountInline(repo.cardCount),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -80,17 +108,20 @@ class CommunityPlazaRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              IconButton(
-                key: ValueKey<String>('community_star_button_${repo.id}'),
-                visualDensity: VisualDensity.compact,
-                onPressed: onToggleStar,
-                icon: Icon(
-                  repo.starredByMe ? Icons.star_rounded : Icons.star_border_rounded,
-                  size: 22,
-                  color: repo.starredByMe ? const Color(0xFFF59E0B) : scheme.onSurfaceVariant,
+              if (showStar) ...<Widget>[
+                const SizedBox(width: 4),
+                IconButton(
+                  key: ValueKey<String>('community_star_button_${repo.id}'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onToggleStar,
+                  // 收藏用主题色，避免再出现硬编码色值（DESIGN.md:9）。
+                  icon: Icon(
+                    repo.starredByMe ? Icons.star_rounded : Icons.star_border_rounded,
+                    size: 22,
+                    color: repo.starredByMe ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
