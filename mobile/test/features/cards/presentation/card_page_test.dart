@@ -33,7 +33,7 @@ Future<void> _pumpCardPage(
   String cardId = 'c1',
   bool failToLoad = false,
 }) async {
-  // 默认视口 800×600 太窄太高，卡片页正文会被挤出可见区（docs/05 §8.2）。
+  // 默认视口 800×600 太窄太高，卡片页正文会被挤出可见区（工程规范 §8）。
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -115,7 +115,7 @@ void main() {
   });
 
   testWidgets('答案就是名字本身时，不重复显示「定义」那一段', (WidgetTester tester) async {
-    // 迷你世界示例：问的是「谁」，答案只给名字（docs/04 §14.7）。
+    // 迷你世界示例：问的是「谁」，答案只给名字（设计 §10.9 导入 JSON）。
     await _pumpCardPage(
       tester,
       cards: <Card>[_card(plaintext: '酋长', ciphertext: '酋长', extra: '原始人部落的首领')],

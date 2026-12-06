@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// 文件夹图标颜色：由文件夹 id 派生一个固定色相（`decisions-folders.md` F5
+/// 文件夹图标颜色：由文件夹 id 派生一个固定色相（`设计 §10.2`
 /// 「随机纯色」）。
 ///
-/// 为什么不写死一张调色板：`DESIGN.md:9` 要求除品牌 seed 外不出现硬编码颜色。
+/// 为什么不写死一张调色板：`设计 §11 界面 tokens` 要求除品牌 seed 外不出现硬编码颜色。
 /// 按 id 算色相能得到「看起来随机、但同一个文件夹每次都一样（重启也不变）」的
 /// 效果，同时颜色仍然是从色相现算出来的，不是写死的字面量。
 Color folderTint(String folderId) => _folderHue(folderId, saturation: 0.55, lightness: 0.58);
@@ -78,7 +78,7 @@ class FolderTile extends StatelessWidget {
   final String name;
   final VoidCallback onTap;
 
-  /// 长按进入编辑态（与卡片集同一入口，`decisions-folders.md` F8/F11）。
+  /// 长按进入编辑态（与卡片集同一入口，`设计 §10.2`）。
   final VoidCallback? onLongPress;
 
   @override

@@ -1,7 +1,7 @@
 import 'package:cardsharp/features/decks/domain/deck.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 契约测试：`decks` 的 JSON 用下划线命名（`docs/03` §4.2）。
+/// 契约测试：`decks` 的 JSON 用下划线命名（`设计 §4 数据模型`）。
 void main() {
   group('Deck JSON 契约', () {
     test('能解析后端返回的下划线键名', () {

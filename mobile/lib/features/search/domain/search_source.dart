@@ -17,7 +17,7 @@ abstract class DeckSource with _$DeckSource {
   }) = _DeckSource;
 }
 
-/// 文件夹搜索的候选来源（只按名字搜，`decisions-folders.md` F17）。
+/// 文件夹搜索的候选来源（只按名字搜，`设计 §10.2`）。
 @freezed
 abstract class FolderSource with _$FolderSource {
   const factory FolderSource({required String id, required String name}) = _FolderSource;

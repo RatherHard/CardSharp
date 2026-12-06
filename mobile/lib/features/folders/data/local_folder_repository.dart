@@ -72,7 +72,7 @@ class LocalFolderRepository implements FolderRepository {
         ),
       );
       if (deckIds.isNotEmpty) {
-        // 内容移回首页：只清归属，不删卡片集（F12）。
+        // 内容移回首页：只清归属，不删卡片集。
         await (_db.update(_db.localDecks)..where((LocalDecks t) => t.id.isIn(deckIds))).write(
           LocalDecksCompanion(folderId: const Value<String?>(null), updatedAt: Value<int>(now)),
         );

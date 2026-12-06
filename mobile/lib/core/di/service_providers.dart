@@ -6,7 +6,7 @@ import '../../features/decks/domain/import_file_picker.dart';
 
 /// 平台服务的端口声明处（与 `repository_providers.dart` 分开）。
 ///
-/// 分工（`docs/05-工程规范.md` §2）：
+/// 分工（`工程规范 §2` §2）：
 /// - `repository_providers.dart` 只放「数据来源」的 domain 端口；
 /// - 这里放「本机能力」（文件选择、封面存储、asset 读取等），
 ///   端口类型（抽象接口）在对应 feature 的 `domain/` 下，实现类在 `data/` 下；

@@ -7,7 +7,7 @@ part 'search_results.freezed.dart';
 /// 书架页一次搜索的结果，按层级分档。
 ///
 /// 层级：
-/// - [folders]：**上级**——文件夹名字命中（`decisions-folders.md` F17）；
+/// - [folders]：**上级**——文件夹名字命中（`设计 §10.2`）；
 /// - [decks]：**同级**——卡片集自己命中；
 /// - [cards]：**下级**——卡片命中（卡片属于卡片集）。
 @freezed

@@ -17,11 +17,11 @@ T _$identity<T>(T value) => value;
 mixin _$Deck {
 
  String get id; String get title; String get description;/// 封面色，形如 `#RRGGBB`；空串表示用主题默认色。
-/// 对应后端 `decks.color`（`docs/03` §4.2）——后端只有颜色，没有封面图片。
- String get color;/// 卡片类型，默认 `memory`（`docs/02` FR-2.2）。后续会有选择题等类型。
- String get cardType;/// 所属文件夹 id；null 表示未归类（`docs/02` FR-2.1）。
+/// 对应后端 `decks.color`（`设计 §4 数据模型`）——后端只有颜色，没有封面图片。
+ String get color;/// 卡片类型，默认 `memory`（`需求` FR-2.2）。后续会有选择题等类型。
+ String get cardType;/// 所属文件夹 id；null 表示未归类（`需求 E2`）。
  String? get folderId;/// 卡片集配置，对应后端 `decks.config`（jsonb）。
-/// 内部结构由后端定义（`docs/03` §4.3），客户端原样透传、不解析。
+/// 内部结构由后端定义（`设计 §4 数据模型`），客户端原样透传、不解析。
  Map<String, dynamic> get config;/// 后端 `decks.stats`（jsonb）。文档只说明是「冗余统计，异步更新」，
 /// 未定义内部字段名，因此原样保留，等后端给出字段后再拆成结构化对象。
  Map<String, dynamic> get stats;/// 卡片数，仅用于界面展示。
@@ -242,17 +242,17 @@ class _Deck implements Deck {
 @override final  String title;
 @override@JsonKey() final  String description;
 /// 封面色，形如 `#RRGGBB`；空串表示用主题默认色。
-/// 对应后端 `decks.color`（`docs/03` §4.2）——后端只有颜色，没有封面图片。
+/// 对应后端 `decks.color`（`设计 §4 数据模型`）——后端只有颜色，没有封面图片。
 @override@JsonKey() final  String color;
-/// 卡片类型，默认 `memory`（`docs/02` FR-2.2）。后续会有选择题等类型。
+/// 卡片类型，默认 `memory`（`需求` FR-2.2）。后续会有选择题等类型。
 @override@JsonKey() final  String cardType;
-/// 所属文件夹 id；null 表示未归类（`docs/02` FR-2.1）。
+/// 所属文件夹 id；null 表示未归类（`需求 E2`）。
 @override final  String? folderId;
 /// 卡片集配置，对应后端 `decks.config`（jsonb）。
-/// 内部结构由后端定义（`docs/03` §4.3），客户端原样透传、不解析。
+/// 内部结构由后端定义（`设计 §4 数据模型`），客户端原样透传、不解析。
  final  Map<String, dynamic> _config;
 /// 卡片集配置，对应后端 `decks.config`（jsonb）。
-/// 内部结构由后端定义（`docs/03` §4.3），客户端原样透传、不解析。
+/// 内部结构由后端定义（`设计 §4 数据模型`），客户端原样透传、不解析。
 @override@JsonKey() Map<String, dynamic> get config {
   if (_config is EqualUnmodifiableMapView) return _config;
   // ignore: implicit_dynamic_type

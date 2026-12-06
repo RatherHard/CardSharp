@@ -8,7 +8,7 @@ import '../../../core/l10n/app_strings.dart';
 
 /// 登录页。
 ///
-/// 本期实现「假登录」：账号密码与内置测试账号比对（`docs/02` FR-1.1 落地口径），
+/// 本期实现「假登录」：账号密码与内置测试账号比对（`需求` FR-1.1 落地口径），
 /// 页面本身按真实登录页设计，接后端后只换 `authRepositoryProvider` 的实现。
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});

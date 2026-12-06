@@ -121,7 +121,7 @@ final class TrashActions {
     _invalidateAll();
   }
 
-  /// 恢复文件夹：当初跟着它删掉的卡片集一起回来（`decisions-folders.md` F13）。
+  /// 恢复文件夹：当初跟着它删掉的卡片集一起回来（`设计 §10.2`）。
   Future<void> restoreFolder(String id) async {
     await _ref.read(restoreFolderUseCaseProvider).call(id);
     _invalidateAll();

@@ -15,7 +15,7 @@ enum DeckImportError {
   /// 卡片内容（`fields`）不合法：缺明文/暗文、超长、图片形状不对。
   invalidCard,
 
-  /// `card_type` 不是 MVP 支持的 `memory`（`docs/02` FR-2.2）。
+  /// `card_type` 不是 MVP 支持的 `memory`（`需求` FR-2.2）。
   unsupportedCardType,
 }
 
@@ -31,7 +31,7 @@ class DeckImportException implements Exception {
 
 /// 一份待导入的卡片集。
 ///
-/// 字段与后端契约一一对应（`docs/03` §4.2 `decks` 表、§4.4 `cards.fields`）：
+/// 字段与后端契约一一对应（`设计 §4 数据模型` `decks` 表、§4.4 `cards.fields`）：
 /// - 卡片集：`title` / `description` / `color` / `card_type` / `config`
 ///   （可选 `source_key`：权威编号，服务端将来下发）
 /// - 卡片：`fields{plaintext, ciphertext, images, hint, extra}` + `sort_order`
@@ -60,7 +60,7 @@ class DeckImport {
   /// 文件里不写表示这是用户自建的卡片集，没有跨端身份。
   final String? sourceKey;
 
-  /// 卡片集配置，对应后端 `decks.config`（`docs/03` §4.3）。
+  /// 卡片集配置，对应后端 `decks.config`（`设计 §4 数据模型`）。
   /// 客户端不解析内部结构，原样透传给数据源。
   final Map<String, dynamic> config;
 
@@ -68,7 +68,7 @@ class DeckImport {
   final List<CardFields> cards;
 }
 
-/// MVP 唯一的卡片类型（`docs/03` §4.2：`card_type` 固定 `memory`）。
+/// MVP 唯一的卡片类型（`设计 §4 数据模型`：`card_type` 固定 `memory`）。
 const String kMemoryCardType = 'memory';
 
 /// 明文/暗文长度上限见 `cards/domain/card.dart` 的 `kPlaintextMaxLength` /
@@ -109,7 +109,7 @@ DeckImport parseDeckImport(String source) {
     if (raw is! Map<String, dynamic>) {
       throw const DeckImportException(DeckImportError.invalidCard);
     }
-    // 卡片的 card_type 是冗余列（`docs/03` §4.2），有就校验、没有跟随卡片集。
+    // 卡片的 card_type 是冗余列（`设计 §4 数据模型`），有就校验、没有跟随卡片集。
     _memoryCardType(raw['card_type']);
     final Object? rawFields = raw['fields'];
     if (rawFields is! Map<String, dynamic>) {
@@ -180,7 +180,7 @@ String? _optionalQuestion(Object? raw) {
   return value;
 }
 
-/// 解析 `fields.images`：`[{key, width, height, alt}]`（`docs/03` §4.4）。
+/// 解析 `fields.images`：`[{key, width, height, alt}]`（`设计 §4 数据模型`）。
 ///
 /// `key` 是对象存储的 key，不是 URL；本期没有上传通道，导入文件里给空数组即可。
 List<CardImage> _parseImages(Object? raw) {
@@ -208,7 +208,7 @@ List<CardImage> _parseImages(Object? raw) {
   return images;
 }
 
-/// 只接受 `memory`：其它类型需要对应的渲染器/运行器，MVP 没有（`docs/03` §4.6）。
+/// 只接受 `memory`：其它类型需要对应的渲染器/运行器，MVP 没有（`设计 §4 数据模型`）。
 String _memoryCardType(Object? raw) {
   if (raw == null) {
     return kMemoryCardType;

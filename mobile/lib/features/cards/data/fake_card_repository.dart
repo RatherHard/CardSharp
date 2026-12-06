@@ -5,13 +5,13 @@ import '../domain/trashed_card.dart';
 
 /// 种子卡片：按 deckId 分组的初始数据。
 ///
-/// 本期为空——卡片文本由人直接提供后灌入（对应 `docs/02` 之外的演示数据，
+/// 本期为空——卡片文本由人直接提供后灌入（对应 `需求` 之外的演示数据，
 /// 不来自后端）。接入后端时应改为从后端拉取，并关闭这份种子数据。
 const Map<String, List<Card>> kSeedCards = <String, List<Card>>{};
 
 /// 内存实现的卡片仓储，供 UI 开发与测试使用。
 ///
-/// 删除是「移入回收站」语义（`docs/02` FR-2.5）：卡片从 `_cards` 挪到
+/// 删除是「移入回收站」语义（`需求` FR-2.5）：卡片从 `_cards` 挪到
 /// `_trashed`，按 `deletedWithDeck` 区分「单独删」与「跟着卡片集删」。
 class FakeCardRepository implements CardRepository {
   FakeCardRepository([Map<String, List<Card>> seed = kSeedCards, this.deckTitle])

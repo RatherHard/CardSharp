@@ -41,7 +41,7 @@ class FoldersController {
   }
 
   /// 删除文件夹：卡片集清单由仓储自己去查（不受列表分页影响），
-  /// 仓储负责把它们移回首页并记下来，恢复时归还（F12/F13）。
+  /// 仓储负责把它们移回首页并记下来，恢复时归还。
   Future<void> trash(String id) async {
     await _ref.read(trashFolderUseCaseProvider).call(id);
     _ref.invalidate(folderListProvider);

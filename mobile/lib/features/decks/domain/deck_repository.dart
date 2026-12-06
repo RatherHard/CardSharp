@@ -40,9 +40,9 @@ class DeckException implements Exception {
 /// 有两份实现：`LocalDeckRepository`（Drift 本地库，手机上真正用的）与
 /// `FakeDeckRepository`（测试用内存版）；后端 `/decks` 就绪后新增
 /// `HttpDeckRepository` 并在组合根替换注入即可，
-/// 页面与 Notifier 不动（对应 `docs/02` FR-2.x 的接口形状）。
+/// 页面与 Notifier 不动（对应 `需求` FR-2.x 的接口形状）。
 abstract interface class DeckRepository {
-  /// 拉取一页卡片集（`docs/03` §6：`?cursor=&limit=`）。
+  /// 拉取一页卡片集（`设计 §5 API 契约`：`?cursor=&limit=`）。
   ///
   /// [cursor] 为 null 表示第一页；返回的 `nextCursor` 为 null 表示没有更多。
   /// 游标是不透明字符串，客户端原样回传，不解析其内容。
@@ -51,7 +51,7 @@ abstract interface class DeckRepository {
   /// 新建卡片集。`id` 与统计字段由实现方（将来是后端）分配。
   ///
   /// [cardType] 与 [config] 对应后端 `POST /decks` 里标题以外的可写字段
-  /// （`docs/03` §4.2、§4.3）：导入时由文件提供，手工新建时用默认值。
+  /// （`设计 §4 数据模型`）：导入时由文件提供，手工新建时用默认值。
   /// [sourceKey] 是权威编号：只有「从权威版拉下来」的卡片集才有，
   /// 用户手工新建时传 null（这份卡片集暂时没有跨端身份）。
   /// 标题为空时抛 [DeckFailure.titleRequired]，书架已有同名时抛
@@ -63,7 +63,7 @@ abstract interface class DeckRepository {
     String? sourceKey,
   });
 
-  /// 局部更新卡片集（对应后端 `PATCH /decks/{id}`，`docs/03` §6）。
+  /// 局部更新卡片集（对应后端 `PATCH /decks/{id}`，`设计 §5 API 契约`）。
   ///
   /// 只传需要改的字段，null 表示「不改」。**不能传整个 Deck 对象**：
   /// PATCH 是局部语义，整对象回传会把服务端的 stats / config / updated_at
@@ -96,7 +96,7 @@ abstract interface class DeckRepository {
   /// 回收站里是否有同编号的卡片集（拉取时用来跳过，避免复活或产生重复行）。
   Future<bool> hasTrashedDeckWithSourceKey(String sourceKey);
 
-  /// 删除卡片集。`docs/02` FR-2.5：**移入回收站**，不是物理删除。
+  /// 删除卡片集。`需求` FR-2.5：**移入回收站**，不是物理删除。
   ///
   /// 卡片集自己打上 `deletedAt`；它下面所有卡片（含更早单独删掉的）
   /// 一起标记成「被这次删除带走」，这样它们在回收站里只出现在这个集下面。
@@ -109,7 +109,7 @@ abstract interface class DeckRepository {
   /// 把卡片集从回收站恢复：集本身恢复可见，随它一起被删的卡片一起恢复。
   ///
   /// 删除前被用户单独删掉、之后又被合并进这次删除的卡片也算这次带走的，
-  /// 会一起回来（合并语义见 `docs/decisions-trash.md`）。
+  /// 会一起回来（合并语义见 `设计 §10.8 回收站`）。
   /// 目标不存在时抛 [DeckFailure.notFound]；
   /// 恢复后标题会和书架里另一条卡片集重名时抛 [DeckFailure.duplicateTitle]（不恢复）。
   Future<void> restoreDeck(String id);

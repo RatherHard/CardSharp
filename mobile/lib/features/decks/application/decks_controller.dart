@@ -48,7 +48,7 @@ final importDeckUseCaseProvider = Provider<ImportDeckUseCase>(
 
 /// 书架列表状态。异步用 [AsyncNotifier]，页面用 `switch` 匹配 AsyncValue。
 ///
-/// 状态类本身在 [DeckListState]（freezed 生成 `copyWith`，`docs/05` §6）。
+/// 状态类本身在 [DeckListState]（freezed 生成 `copyWith`，`工程规范 §6`）。
 final decksControllerProvider = AsyncNotifierProvider<DecksController, DeckListState>(
   DecksController.new,
 );

@@ -6,7 +6,7 @@ part 'community_database.g.dart';
 ///
 /// 共享库是**跨账号**的（决策 D15）：三个内置账号读同一份 `community_mock.db`，
 /// 才能演示「别人看到我发布的仓库」。字段口径见
-/// `docs/decisions-community.md` §三，与后端 `community_repos` 表一一对应。
+/// `设计 §10.7 社区` §三，与后端 `community_repos` 表一一对应。
 @DataClassName('CommunityRepoRow')
 @TableIndex(name: 'idx_community_repos_deleted_created', columns: {#deletedAt, #createdAt})
 @TableIndex(name: 'idx_community_repos_author', columns: {#authorId, #deletedAt})

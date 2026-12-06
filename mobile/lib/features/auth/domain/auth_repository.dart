@@ -24,7 +24,7 @@ class AuthException implements Exception {
 
 /// 认证数据源接口。
 ///
-/// 形状按 `docs/02` FR-1.1 的最终形态保留（登录 / 登出 / 当前用户），
+/// 形状按 `需求` FR-1.1 的最终形态保留（登录 / 登出 / 当前用户），
 /// 本期实现是本地比对（`FakeAuthRepository`），后端 `/auth/*` 就绪后替换实现即可。
 abstract interface class AuthRepository {
   /// 读取当前登录态。返回 null 表示未登录。

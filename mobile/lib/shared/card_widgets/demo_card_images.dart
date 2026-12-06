@@ -1,6 +1,6 @@
 /// 内置示例卡片集的成员配图（本地资源）。
 ///
-/// 现在后端还没有图片上传/下载接口（`docs/03` §4.4 只有 `fields.images`
+/// 现在后端还没有图片上传/下载接口（`设计 §4 数据模型` 只有 `fields.images`
 /// 的 `{key,width,height,alt}` 契约），所以演示数据用「按卡片名映射到打包资源」的方式
 /// 先把界面跑起来。接后端后改成读 `fields.images.first.key` 的签名 URL，
 /// 这个映射表整份删掉即可，调用方只看 `CardImageBox`（shared/card_widgets）。

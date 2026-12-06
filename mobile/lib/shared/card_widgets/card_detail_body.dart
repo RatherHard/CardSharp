@@ -6,7 +6,7 @@ import 'demo_card_images.dart';
 
 // 卡片内容的可复用展示块，给「卡片页」和「复习页翻转出的卡片正文」共用。
 // 放在 shared/ 是因为它被两个 feature 的 presentation 同时使用，
-// 且只做展示、不碰 Riverpod/仓储（docs/05 §1）。
+// 且只做展示、不碰 Riverpod/仓储（工程规范 §1）。
 
 /// 卡片页大图的最大高度。
 ///

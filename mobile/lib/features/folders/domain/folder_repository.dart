@@ -1,6 +1,6 @@
 import 'trashed_folder.dart';
 
-/// 文件夹数据源接口（`docs/03` §4.2 `folders` 表）。
+/// 文件夹数据源接口（`设计 §4 数据模型` `folders` 表）。
 ///
 /// 与卡片集/卡片同一套思路：页面只认接口，接后端时新增 `HttpFolderRepository`
 /// 并在组合根替换即可。
@@ -8,11 +8,11 @@ abstract interface class FolderRepository {
   /// 列出未删除的文件夹，按 `sortOrder` 升序。
   Future<List<FolderSummary>> fetchFolders();
 
-  /// 新建文件夹（同名允许，`decisions-folders.md` 未要求唯一）。
+  /// 新建文件夹（同名允许，`设计 §10.2 文件夹页` 未要求唯一）。
   Future<FolderSummary> createFolder(String name);
 
   /// 软删除文件夹：把原本属于它的卡片集移回首页（`folder_id` 置空），
-  /// 同时记住这些卡片集 id，便于恢复时归还（F12/F13）。
+  /// 同时记住这些卡片集 id，便于恢复时归还。
   ///
   /// **卡片集清单由仓储自己查**，不由调用方传：列表是分页的，页面只拿得到
   /// 已加载的那一小段，传进来会让第 21 个以后的卡片集留在已删除的文件夹上。

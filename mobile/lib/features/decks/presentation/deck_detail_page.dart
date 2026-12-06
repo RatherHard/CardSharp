@@ -1440,7 +1440,7 @@ class _CardEditDialogState extends State<_CardEditDialog> {
   void _submit() {
     final String plaintext = _plaintext.text.trim();
     final String ciphertext = _ciphertext.text.trim();
-    // 约束来自 `docs/03` §4.4：明文 ≤200、暗文 ≤500，且都不可为空。
+    // 约束来自 `设计 §4 数据模型`：明文 ≤200、暗文 ≤500，且都不可为空。
     if (plaintext.isEmpty || ciphertext.isEmpty) {
       setState(() => _error = AppStrings.cardEditRequired);
       return;

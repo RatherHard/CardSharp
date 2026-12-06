@@ -11,7 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 文件夹的本地实现测试：重点是把「删除时卡片集移回首页、恢复时一起回来」
-/// （`decisions-folders.md` F12/F13）真的跑一遍。
+/// （`设计 §10.2`）真的跑一遍。
 void main() {
   late Directory dir;
   late File dbFile;
@@ -76,13 +76,13 @@ void main() {
 
     await folders.trashFolder(folder.id);
 
-    // 文件夹从首页消失，卡片集还在、只是回到未分类（F12）。
+    // 文件夹从首页消失，卡片集还在、只是回到未分类。
     expect(await folders.fetchFolders(), isEmpty);
     expect((await readDeck(inside1))?.folderId, isNull);
     expect((await readDeck(inside2))?.folderId, isNull);
     expect((await readDeck(outside))?.folderId, isNull);
 
-    // 恢复：归还归属（F13），并把记下的清单清空。
+    // 恢复：归还归属，并把记下的清单清空。
     final List<String> restored = await folders.restoreFolder(folder.id);
     expect(restored, <String>[inside1, inside2]);
     expect((await readDeck(inside1))?.folderId, folder.id);

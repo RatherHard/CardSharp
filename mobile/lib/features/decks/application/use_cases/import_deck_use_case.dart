@@ -35,7 +35,7 @@ final class ImportDeckUseCase {
       }
     }
 
-    // card_type / config 属于「建集」时可写字段，和标题一起创建（docs/03 §4.2、§4.3）。
+    // card_type / config 属于「建集」时可写字段，和标题一起创建（设计 §4 数据模型）。
     final Deck created = await _decks.createDeck(
       title: data.title,
       cardType: data.cardType,

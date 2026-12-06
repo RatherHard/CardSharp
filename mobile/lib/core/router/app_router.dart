@@ -105,7 +105,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                     ],
                   ),
                   GoRoute(path: 'mine', name: 'mine', builder: (_, _) => const MyReposPage()),
-                  // 文件夹页：只显示这个文件夹下的卡片集（`decisions-folders.md` F6）。
+                  // 文件夹页：只显示这个文件夹下的卡片集（`设计 §10.2`）。
                   // 挂在卡片 Tab 分支下，进来后底部导航栏仍然可见。
                   GoRoute(
                     path: 'folder/:id',

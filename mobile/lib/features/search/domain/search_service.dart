@@ -5,11 +5,11 @@ import 'search_source.dart';
 /// 本地搜索服务：**纯函数**，不依赖 Riverpod、不依赖 Flutter。
 ///
 /// 现在的数据都在内存里，所以直接遍历过滤；接后端后把内部实现换成调用
-/// `GET /search?q=&deck_id=`（`docs/03` §6），页面与状态层不用改。
+/// `GET /search?q=&deck_id=`（`设计 §5 API 契约`），页面与状态层不用改。
 class SearchService {
   const SearchService({this.hitLimit = kSearchHitLimit, this.scanLimit = kSearchScanLimit});
 
-  /// 单次返回的最大命中条数。对齐 `docs/03` 的「结果限 50 条」。
+  /// 单次返回的最大命中条数。对齐 `设计 §5 API 契约` 的「结果限 50 条」。
   final int hitLimit;
 
   /// 最多扫描多少张卡片。全局搜索要遍历所有卡片，加个上限避免卡顿。
@@ -51,7 +51,7 @@ class SearchService {
     return SearchOutcome<DeckSearchHit>(hits: hits, totalMatches: total);
   }
 
-  /// 按名字搜文件夹（`decisions-folders.md` F17）。
+  /// 按名字搜文件夹（`设计 §10.2`）。
   SearchOutcome<FolderSearchHit> searchFolders(List<FolderSource> folders, String keyword) {
     final String query = keyword.trim();
     if (query.isEmpty) {

@@ -11,7 +11,7 @@ import '../../domain/search_source.dart';
 /// 把若干卡片集下的卡片读成搜索候选。
 ///
 /// 「读数据」与「匹配」分开：匹配在 `SearchService`，接后端时只换这里的取数方式。
-/// 控制器只通过它访问仓储（`docs/05` §6）。
+/// 控制器只通过它访问仓储（`工程规范 §6`）。
 class LoadCardSourcesUseCase {
   const LoadCardSourcesUseCase(this._cards);
 

@@ -63,7 +63,7 @@ abstract class DeckSearchHit with _$DeckSearchHit {
   }) = _DeckSearchHit;
 }
 
-/// 文件夹搜索结果的一项：只按名字命中（`decisions-folders.md` F17）。
+/// 文件夹搜索结果的一项：只按名字命中（`设计 §10.2`）。
 @freezed
 abstract class FolderSearchHit with _$FolderSearchHit {
   const factory FolderSearchHit({

@@ -26,7 +26,7 @@ class LocalDecks extends Table {
 
   IntColumn get updatedAt => integer()();
 
-  /// 软删除（`docs/02` FR-2.5 回收站）；非空表示已删除。
+  /// 软删除（`需求` FR-2.5 回收站）；非空表示已删除。
   IntColumn get deletedAt => integer().nullable()();
 
   /// 权威编号（服务端将来下发，如内置示例的 `example.naiwa-family`）。
@@ -85,9 +85,9 @@ class LocalSeedDeck {
   final List<String> cards;
 }
 
-/// 文件夹（卡片集的上层组织方式，单层无嵌套，`docs/02` FR-2.1）。
+/// 文件夹（卡片集的上层组织方式，单层无嵌套，`需求 E2`）。
 ///
-/// 只存名字与排序：图标颜色由前端随机纯色绘制（`decisions-folders.md` F5）。
+/// 只存名字与排序：图标颜色由前端随机纯色绘制（`设计 §10.2`）。
 class LocalFolders extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();

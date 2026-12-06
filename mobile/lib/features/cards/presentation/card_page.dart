@@ -99,7 +99,7 @@ class _CardBrowseView extends StatelessWidget {
 /// 从契约里的 `fields.images` 取第一张的宽高比（宽 / 高）；没有就返回 null。
 ///
 /// 后端接入后图片走 `fields.images.first.key` 的签名 URL，这里正好复用它的
-/// `width` / `height` 留展示框，保证图片完整显示（docs/03 §4.4）。
+/// `width` / `height` 留展示框，保证图片完整显示（设计 §4 数据模型）。
 double? _aspectFromImages(CardFields fields) {
   for (final CardImage image in fields.images) {
     final int? width = image.width;

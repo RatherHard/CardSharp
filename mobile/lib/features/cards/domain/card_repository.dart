@@ -27,9 +27,9 @@ class CardException implements Exception {
 /// `HttpCardRepository` 并在组合根替换注入即可，页面不动。
 ///
 /// 本期（纯前端）只覆盖「读 + 改 + 删」；卡片创建属于后端制卡流水线
-/// （`docs/02` E3），客户端不提供创建入口。
+/// （`需求` E3），客户端不提供创建入口。
 abstract interface class CardRepository {
-  /// 拉取某一页卡片（后端 `GET /decks/{id}/cards` 是分页的，`docs/03` §6）。
+  /// 拉取某一页卡片（后端 `GET /decks/{id}/cards` 是分页的，`设计 §5 API 契约`）。
   ///
   /// 按 `sortOrder` 升序返回；[cursor] 为 null 表示第一页，
   /// 返回的 `nextCursor` 为 null 表示没有更多。
@@ -42,7 +42,7 @@ abstract interface class CardRepository {
 
   /// 删除一张卡片。不存在时抛 [CardException]。
   ///
-  /// `docs/02` FR-2.5：**移入回收站**——打上 `deletedAt` 且不归任何卡片集批次，
+  /// `需求` FR-2.5：**移入回收站**——打上 `deletedAt` 且不归任何卡片集批次，
   /// 于是在回收站顶层按「卡片」列出、并标注来源卡片集。
   Future<void> deleteCard(String id);
 

@@ -316,7 +316,7 @@ class LocalDeck extends DataClass implements Insertable<LocalDeck> {
   final int sortOrder;
   final int updatedAt;
 
-  /// 软删除（`docs/02` FR-2.5 回收站）；非空表示已删除。
+  /// 软删除（`需求` FR-2.5 回收站）；非空表示已删除。
   final int? deletedAt;
 
   /// 权威编号（服务端将来下发，如内置示例的 `example.naiwa-family`）。

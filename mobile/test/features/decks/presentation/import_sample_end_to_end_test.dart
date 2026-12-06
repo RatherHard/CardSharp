@@ -43,7 +43,7 @@ void main() {
     expect(data.title, isNotEmpty);
     expect(data.cards.length, greaterThanOrEqualTo(1));
 
-    // 与 docs/03 §4.4 的字数限制保持一致，防止示例自己先违规。
+    // 与 设计 §4 数据模型 的字数限制保持一致，防止示例自己先违规。
     for (final CardFields card in data.cards) {
       expect(card.plaintext, isNotEmpty);
       expect(card.ciphertext, isNotEmpty);

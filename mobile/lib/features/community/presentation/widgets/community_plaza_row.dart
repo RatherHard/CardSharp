@@ -114,7 +114,7 @@ class CommunityPlazaRow extends StatelessWidget {
                   key: ValueKey<String>('community_star_button_${repo.id}'),
                   visualDensity: VisualDensity.compact,
                   onPressed: onToggleStar,
-                  // 收藏用主题色，避免再出现硬编码色值（DESIGN.md:9）。
+                  // 收藏用主题色，避免再出现硬编码色值（设计 §11 界面 tokens）。
                   icon: Icon(
                     repo.starredByMe ? Icons.star_rounded : Icons.star_border_rounded,
                     size: 22,

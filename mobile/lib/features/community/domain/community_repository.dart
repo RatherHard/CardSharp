@@ -48,7 +48,7 @@ class CommunityViewerState {
 /// `community_mock.db`；接真后端时新增 `HttpCommunityRepository` 并换组合根即可，
 /// 页面与用例不用动。
 ///
-/// 分页沿用后端契约（`docs/03` §6.1）：游标是不透明字符串，这里仍按
+/// 分页沿用后端契约（`设计 §5 API 契约`）：游标是不透明字符串，这里仍按
 /// 偏移量编码（与本地卡片集仓储一致），接后端后换成后端游标即可。
 abstract interface class CommunityRepository {
   /// 广场：全部未下架仓库，按「更新于」倒序分页。

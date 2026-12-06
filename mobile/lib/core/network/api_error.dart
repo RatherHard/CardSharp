@@ -1,6 +1,6 @@
 /// 后端统一错误体。
 ///
-/// 契约来自 `docs/03` §6：错误响应是结构化的，带 `code` / `message` / `request_id`。
+/// 契约来自 `设计 §5 API 契约`：错误响应是结构化的，带 `code` / `message` / `request_id`。
 /// `request_id` 用于和后端对日志，出问题时报这个 id 就能定位。
 ///
 /// 现阶段还没有 HTTP 实现，这个类型先建好：等 `HttpRepository` 接上后，

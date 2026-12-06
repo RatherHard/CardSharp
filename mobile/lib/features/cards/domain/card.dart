@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'card.freezed.dart';
 part 'card.g.dart';
 
-/// 卡片内容长度上限，来自 `docs/03` §4.4：明文 ≤ 200 字、暗文 ≤ 500 字。
+/// 卡片内容长度上限，来自 `设计 §4 数据模型`：明文 ≤ 200 字、暗文 ≤ 500 字。
 ///
 /// 导入解析、编辑弹窗的校验与长度提示文案都引用这两个常量，避免多处各写一遍。
 const int kPlaintextMaxLength = 200;
@@ -23,17 +23,17 @@ abstract class CardImage with _$CardImage {
 
 /// 卡片内容（对应后端 `cards.fields` 这个 JSON 列）。
 ///
-/// 字段命名严格对齐 `docs/03` §4.4：
+/// 字段命名严格对齐 `设计 §4 数据模型`：
 /// - `plaintext` 明文（正面，本仓库当前用作卡片名，列表页显示它）
 /// - `ciphertext` 暗文（背面，卡片页显示为词条释义）
 /// - `images` / `hint` / `extra`
 ///
-/// `question` 是**本地演示字段**（`docs/03` §4.4 暂无此列）：产品上「列表显示名字、
+/// `question` 是**本地演示字段**（`设计 §4 数据模型` 暂无此列）：产品上「列表显示名字、
 /// 复习显示问句」需要两者并存，故先在 `fields` 里多存一个可选键。
 /// 后端接入时二选一：由后端新增 question 列，或把问句写回 `plaintext`
 /// 并另建 name 字段；届时只改这里与 `parseDeckImport`，界面不用动。
 ///
-/// 约束（`docs/03:551`）：plaintext ≤ 200 字、ciphertext ≤ 500 字，均不可为空。
+/// 约束（`设计 §10.9 导入 JSON`）：plaintext ≤ 200 字、ciphertext ≤ 500 字，均不可为空。
 @freezed
 abstract class CardFields with _$CardFields {
   @JsonSerializable(fieldRename: FieldRename.snake)

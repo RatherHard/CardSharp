@@ -1,7 +1,7 @@
 import 'package:cardsharp/features/cards/domain/card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 契约测试：后端 JSON 用下划线命名（`docs/03` §4.2 / §4.4），
+/// 契约测试：后端 JSON 用下划线命名（`设计 §4 数据模型`），
 /// 这里锁住「能解析 + 能回写」，避免以后有人把注解删掉。
 void main() {
   group('Card JSON 契约', () {
