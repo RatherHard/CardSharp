@@ -4,7 +4,7 @@ part 'app_strings_community.dart';
 ///
 /// 为什么集中在这里：
 /// 1. 文案散在各组件里时，改一个术语（例如「卡片集」统一叫法）需要翻十几个文件；
-/// 2. 将来真要做多语言，只需把这里的常量换成 `context.l10n.xxx`（`docs/03` 规划的
+/// 2. 将来真要做多语言，只需把这里的常量换成 `context.l10n.xxx`（`设计` 规划的
 ///    `lib/l10n/` 就是给那一层的位置），页面结构不用动。
 ///
 /// 为什么不上 `intl` + ARB：
@@ -85,12 +85,11 @@ abstract final class AppStrings {
   static const String folderMoveTargetHome = '首页（未分类）';
   static const String folderMoveDone = '已移动';
 
-  /// 把文件夹拖到垃圾桶后的提示：说明里面的卡片集没有跟着删（F12）。
+  /// 把文件夹拖到垃圾桶后的提示：说明里面的卡片集没有跟着删。
   static const String folderTrashDone = '文件夹已移入回收站，里面的卡片集回到了首页';
 
   // ---------------------------------------------------------------- 卡片集
   static const String createDeckFieldHint = '例如：高等数学·极限';
-  static const String deleteDeckTitle = '删除卡片集';
 
   /// 卡片数后缀，例如「12 张卡片」。
   static String deckCardCount(int count) => '$count 张卡片';
@@ -121,7 +120,7 @@ abstract final class AppStrings {
 
   /// 卡片页顶部星标：接后端后是「收藏/标记」，现在只做本地切换。
 
-  /// Agent 区占位（AI 分析 / 解题），接后端后接 SSE 流式回答（docs/03 §7.5 InlineChatSection）。
+  /// Agent 区占位（AI 分析 / 解题），接后端后接 SSE 流式回答（设计 §10.4 卡片页）。
   static const String cardAgentTitle = 'Agent 分析 / 解题';
   static const String cardAgentHint = '接入后端后，这里显示 AI 讲解与追问';
 
@@ -171,7 +170,7 @@ abstract final class AppStrings {
   static const String cardEditRequired = '明文和暗文都不能为空';
 
   /// 长度上限提示。上限只定义在 `cards/domain/card.dart`，由调用方传进来，
-  /// 避免文案里再写一份数字（`core` 不能反向依赖 `features`，见 docs/05 §1）。
+  /// 避免文案里再写一份数字（`core` 不能反向依赖 `features`，见 工程规范 §1）。
   static String cardEditTooLong(int plaintextMax, int ciphertextMax) =>
       '明文不超过 $plaintextMax 字，暗文不超过 $ciphertextMax 字';
   static const String cardUpdateFailed = '保存失败，请重试';
@@ -346,9 +345,9 @@ abstract final class AppStrings {
 
   // ---------------------------------------------------------------- 文件夹
   //
-  // 文件夹是卡片集的上一层（单层，`docs/02` FR-2.1）；首页与卡片集同层混排
-  // （`docs/decisions-folders.md` F2）。文案只有「名字 + 图标」这一档，
-  // 不写卡片数（F4）。
+  // 文件夹是卡片集的上一层（单层，`需求 E2`）；首页与卡片集同层混排
+  // （`设计 §10.2`）。文案只有「名字 + 图标」这一档，
+  // 不写卡片数。
   static const String shelfAddMenuCreateFolder = '新建文件夹';
   static const String createFolderFieldHint = '例如：考研政治';
   static const String shelfCreateFolderFailed = '新建文件夹失败，请重试';

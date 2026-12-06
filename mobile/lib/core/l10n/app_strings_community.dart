@@ -1,6 +1,6 @@
 part of 'app_strings.dart';
 
-/// 社区相关文案（见 docs/decisions-community.md）。
+/// 社区相关文案（见 设计 §10.7 社区）。
 ///
 /// 单独拆 part 文件：app_strings.dart 已接近单文件 20 KB 的门禁线
 /// （.githooks/pre-commit），社区文案按功能隔离，改社区只动这里。
@@ -20,7 +20,6 @@ abstract final class AppStringsCommunity {
   static String communityRepoStats(int stars, int downloads) => '收藏 $stars · 下载 $downloads';
 
   // ---------------------------------------------------------------- 社区仓库详情
-  static const String communityDetailAuthorPrefix = '@';
   static const String communityDetailTitle = '仓库详情';
   static const String communityDetailLoadFailed = '仓库加载失败';
   static const String communityDetailCardsTitle = '卡片列表';
@@ -32,8 +31,8 @@ abstract final class AppStringsCommunity {
   static const String communityDetailAddedToShelf = '已添加到书架';
   static const String communityStarFailed = '收藏失败，请重试';
 
-  /// 详情页版本行，例如「v2 · community-test1」。
-  static String communityDetailVersion(int version, String author) => 'v$version · $author';
+  /// 详情页卡片列表的版本标注，例如「v2」。作者名已在 header 的「作者：」那行出现，这里不再重复。
+  static String communityDetailVersion(int version) => 'v$version';
 
   // ---------------------------------------------------------------- 社区操作确认
   static const String communityPublishAction = '发布到社区';

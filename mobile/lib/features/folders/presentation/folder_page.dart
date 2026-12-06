@@ -8,9 +8,10 @@ import '../../../shared/widgets/list_state_views.dart';
 import '../../decks/application/deck_list_state.dart';
 import '../../decks/application/decks_controller.dart';
 import '../../decks/domain/deck.dart';
-import '../../decks/presentation/widgets/deck_cover.dart';
 import '../../decks/presentation/widgets/deck_drag.dart';
+import '../../decks/presentation/widgets/shelf_deck_tile.dart';
 import '../../decks/presentation/widgets/shelf_grid.dart';
+import '../../decks/presentation/widgets/shelf_search_box.dart';
 import '../../search/application/search_controller.dart';
 import '../../search/domain/search_limits.dart';
 import '../../search/domain/search_results.dart';
@@ -19,7 +20,7 @@ import '../application/folders_controller.dart';
 import '../domain/folder_repository.dart';
 import 'widgets/folder_move_picker.dart';
 
-/// 文件夹页：显示这个文件夹下的卡片集（`decisions-folders.md` F6）。
+/// 文件夹页：显示这个文件夹下的卡片集（`设计 §10.2`）。
 ///
 /// 和首页一样的编辑态与搜索：长按进编辑态后可拖动换位、拖到垃圾桶删除、
 /// 拖到「移动」区弹选择框（首页或其他文件夹）；顶部搜索框只搜本文件夹的卡片集与卡片。
@@ -253,12 +254,18 @@ class _FolderPageState extends ConsumerState<FolderPage> with RouteAware {
       ),
       body: Column(
         children: <Widget>[
-          _FolderSearchBar(
-            controller: _searchController,
-            focusNode: _searchFocus,
-            hasKeyword: _searching,
-            onChanged: _onKeywordChanged,
-            onClear: _clearKeyword,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: ShelfSearchBox(
+              controller: _searchController,
+              focusNode: _searchFocus,
+              fieldKey: const ValueKey<String>('folder_search_field'),
+              clearKey: const ValueKey<String>('folder_search_clear'),
+              hintText: AppStrings.searchFolderHint,
+              hasKeyword: _searching,
+              onChanged: _onKeywordChanged,
+              onClear: _clearKeyword,
+            ),
           ),
           // 编辑态：顶部「移动」（弹选择框），底部垃圾桶。
           if ((_editing || _draggingIds.isNotEmpty) && !_searching)
@@ -391,135 +398,21 @@ class _FolderPageState extends ConsumerState<FolderPage> with RouteAware {
   }
 
   Widget _buildDeckTile(Deck deck, int index, List<Deck> visible) {
-    final ThemeData theme = Theme.of(context);
-    final bool selected = _selectedDeckIds.contains(deck.id);
-    final Widget tile = DeckTile(
-      deckId: deck.id,
-      title: deck.title,
-      cardCount: deck.cardCount,
-      color: deck.color,
-      onTap: _editing
-          ? () => _toggleDeckSelection(deck.id)
-          : () {
-              _exitEdit();
-              context.push('/deck/${deck.id}');
-            },
-    );
-    // 拖被选中的那一张 = 拖整批；拖没被选中的只拖它自己。
-    final List<String> dragIds = selected && _selectedDeckIds.isNotEmpty
-        ? <String>[
-            for (final Deck item in visible)
-              if (_selectedDeckIds.contains(item.id)) item.id,
-          ]
-        : <String>[deck.id];
-    final List<Deck> dragDecks = <Deck>[
-      for (final String id in dragIds)
-        for (final Deck item in visible)
-          if (item.id == id) item,
-    ];
-    return ShelfDropTarget(
-      accept: (ShelfDragItem item) => (_editing || _draggingIds.isNotEmpty) && !item.isFolder,
-      onDrop: (ShelfDragItem item) => _reorderTo(item.ids, index, visible),
-      child: DraggableShelfTile(
-        item: ShelfDragItem(ids: dragIds, kind: ShelfItemKind.deck),
-        // 拖起来时手指上是一摞封面（多选就是选中的那几张叠在一起）。
-        feedback: DeckStackDragFeedback(decks: dragDecks),
-        longPress: !_editing,
-        onDragStarted: () => _startDrag(dragIds),
-        onDragEnded: _endDrag,
-        child: Stack(
-          children: <Widget>[
-            tile,
-            if (selected)
-              Positioned(
-                top: 4,
-                left: 4,
-                child: Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 20),
-              ),
-            if (_draggingIds.contains(deck.id))
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    key: const ValueKey<String>('deck_drag_mask'),
-                    decoration: BoxDecoration(
-                      // 被带走的格子压黑，一眼看出「这一批正在被搬」。
-                      color: theme.colorScheme.scrim.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 文件夹页的搜索栏：与首页同一个样式（圆角容器 + 放大镜 + 输入区）。
-class _FolderSearchBar extends StatelessWidget {
-  const _FolderSearchBar({
-    required this.controller,
-    required this.focusNode,
-    required this.hasKeyword,
-    required this.onChanged,
-    required this.onClear,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final bool hasKeyword;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
-          children: <Widget>[
-            const SizedBox(width: 10),
-            Icon(Icons.search, size: 18, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(width: 4),
-            Expanded(
-              child: TextField(
-                key: const ValueKey<String>('folder_search_field'),
-                controller: controller,
-                focusNode: focusNode,
-                onChanged: onChanged,
-                textInputAction: TextInputAction.search,
-                // 提示单行 + 12 号：窄屏也要完整显示，不折行。
-                style: theme.textTheme.bodyMedium,
-                decoration: InputDecoration(
-                  hintText: AppStrings.searchFolderHint,
-                  hintMaxLines: 1,
-                  hintStyle: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  isDense: true,
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
-            ),
-            if (hasKeyword)
-              IconButton(
-                key: const ValueKey<String>('folder_search_clear'),
-                tooltip: AppStrings.actionClear,
-                onPressed: onClear,
-                icon: const Icon(Icons.close, size: 18),
-                visualDensity: VisualDensity.compact,
-              ),
-          ],
-        ),
-      ),
+    return ShelfDeckTile(
+      deck: deck,
+      index: index,
+      visible: visible,
+      selectedIds: _selectedDeckIds,
+      draggingIds: _draggingIds,
+      editing: _editing,
+      onOpen: () {
+        _exitEdit();
+        context.push('/deck/${deck.id}');
+      },
+      onSelect: () => _toggleDeckSelection(deck.id),
+      onDragStarted: _startDrag,
+      onDragEnded: _endDrag,
+      onReorder: _reorderTo,
     );
   }
 }

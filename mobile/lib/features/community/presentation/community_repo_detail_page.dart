@@ -106,7 +106,7 @@ class _RepoDetail extends ConsumerWidget {
             Text(AppStringsCommunity.communityDetailCardsTitle, style: theme.textTheme.titleSmall),
             const Spacer(),
             Text(
-              AppStringsCommunity.communityDetailVersion(repo.version, repo.authorName),
+              AppStringsCommunity.communityDetailVersion(repo.version),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],

@@ -240,17 +240,35 @@ class _PlazaList extends StatelessWidget {
         separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 10),
         itemBuilder: (BuildContext context, int index) {
           final CommunityRepo repo = repos[index];
-          return CommunityPlazaRow(
+          return _plazaRow(
             repo: repo,
-            showStar: !repo.isOwnedBy(viewerId),
-            onTap: () => context.push<void>('/repo/${repo.id}'),
-            onToggleStar: () => onToggleStar(repo),
-            onTapAuthor: () => context.push<void>(authorPathOf(repo)),
+            viewerId: viewerId,
+            onOpenRepo: (CommunityRepo item) => context.push<void>('/repo/${item.id}'),
+            onOpenAuthor: (CommunityRepo item) => context.push<void>(authorPathOf(item)),
+            onToggleStar: onToggleStar,
           );
         },
       ),
     );
   }
+}
+
+/// 广场上的一条仓库。「自己的仓库不显示星标」这条规则只写在这里（D26），
+/// 普通列表与搜索结果都走它，避免两处各写一份 `showStar` 判断。
+Widget _plazaRow({
+  required CommunityRepo repo,
+  required String? viewerId,
+  required ValueChanged<CommunityRepo> onOpenRepo,
+  required ValueChanged<CommunityRepo> onOpenAuthor,
+  required ValueChanged<CommunityRepo> onToggleStar,
+}) {
+  return CommunityPlazaRow(
+    repo: repo,
+    showStar: !repo.isOwnedBy(viewerId),
+    onTap: () => onOpenRepo(repo),
+    onToggleStar: () => onToggleStar(repo),
+    onTapAuthor: () => onOpenAuthor(repo),
+  );
 }
 
 class _EmptyPlaza extends StatelessWidget {
@@ -346,12 +364,12 @@ class _CommunitySearchResults extends StatelessWidget {
           for (final CommunityRepo repo in repos)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: CommunityPlazaRow(
+              child: _plazaRow(
                 repo: repo,
-                showStar: !repo.isOwnedBy(viewerId),
-                onTap: () => onOpenRepo(repo),
-                onToggleStar: () => onToggleStar(repo),
-                onTapAuthor: () => onOpenAuthor(repo),
+                viewerId: viewerId,
+                onOpenRepo: onOpenRepo,
+                onOpenAuthor: onOpenAuthor,
+                onToggleStar: onToggleStar,
               ),
             ),
         ],

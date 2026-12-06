@@ -16,9 +16,10 @@ import '../../search/application/search_controller.dart';
 import '../../search/application/search_query.dart';
 import '../../search/domain/search_results.dart';
 import '../../search/presentation/search_results_view.dart';
-import 'widgets/deck_cover.dart';
 import 'widgets/deck_drag.dart';
+import 'widgets/shelf_deck_tile.dart';
 import 'widgets/shelf_grid.dart';
+import 'widgets/shelf_search_box.dart';
 import '../../../core/di/service_providers.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/network/api_error.dart';
@@ -53,7 +54,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
   /// 「上次聚焦的输入框」，键盘自己弹出来、看起来像自动开始搜索。
   final FocusNode _searchFocus = FocusNode();
 
-  /// 编辑态：长按进入。进入后格子可拖动、底部出现垃圾桶（F8/F11）。
+  /// 编辑态：长按进入。进入后格子可拖动、底部出现垃圾桶。
   bool _editing = false;
 
   /// 编辑态里被选中的卡片集（用于批量「移动到文件夹」，F9）。
@@ -126,7 +127,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
     }
   }
 
-  /// 新建文件夹（`docs/02` FR-2.1）。输入形态与新建卡片集一致，
+  /// 新建文件夹（`需求 E2`）。输入形态与新建卡片集一致，
   /// 建完由 `FoldersController` 刷新文件夹列表，首页立刻出现这一格。
   Future<void> _openCreateFolderDialog() async {
     final String? name = await showDialog<String>(
@@ -299,7 +300,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
 
   // ------------------------------------------------------------ 编辑态与拖拽
 
-  /// 长按任意一格进入编辑态（F11：删除不再是长按确认，而是拖到垃圾桶）。
+  /// 长按任意一格进入编辑态（删除不再是长按确认，而是拖到垃圾桶）。
 
   void _exitEdit() {
     if (_editing) {
@@ -365,7 +366,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
     }
   }
 
-  /// 文件夹拖到另一格：只重排文件夹之间的先后（F8 的文件夹那一半）。
+  /// 文件夹拖到另一格：只重排文件夹之间的先后（文件夹之间）。
   Future<void> _reorderFolderTo(
     String folderId,
     int targetIndex,
@@ -388,7 +389,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
     }
   }
 
-  /// 卡片集拖到文件夹格子上：移进那个文件夹，它们会从首页消失（F7）。
+  /// 卡片集拖到文件夹格子上：移进那个文件夹，它们会从首页消失。
   ///
   /// 一次可能是一批（多选后拖任意一个，拖的是整批）。
   Future<void> _moveIntoFolder(List<String> deckIds, String folderId) async {
@@ -421,7 +422,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
     }
   }
 
-  /// 拖到垃圾桶的文件夹：文件夹进回收站，里面的卡片集移回首页（F12/F15）。
+  /// 拖到垃圾桶的文件夹：文件夹进回收站，里面的卡片集移回首页。
   ///
   /// 卡片集清单由仓储自己查（不受列表分页影响），页面不再凑名单。
   Future<void> _trashFolder(String folderId) async {
@@ -515,7 +516,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
             ),
           ),
         ),
-        // 底部整条都是垃圾桶投放区（F11）：编辑态常驻；长按拿起那一刻也先露出来。
+        // 底部整条都是垃圾桶投放区：编辑态常驻；长按拿起那一刻也先露出来。
         if (_editing || _draggingIds.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -563,7 +564,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
         );
   }
 
-  /// 首页网格：先文件夹、后未分类卡片集（`decisions-folders.md` §八）。
+  /// 首页网格：先文件夹、后未分类卡片集（`设计 §10.2`）。
   Widget _buildGrid(BuildContext context, DeckListState state, List<FolderSummary> folders) {
     final List<Deck> decks = <Deck>[
       for (final Deck deck in state.decks)
@@ -636,70 +637,23 @@ class _ShelfPageState extends ConsumerState<ShelfPage> with RouteAware {
     );
   }
 
-  /// 卡片集格子：可长按直接拖走，编辑态里点一下是多选。
+  /// 卡片集格子：包装规则（拖动整批 / 选中角标 / 遮罩）在共享组件里，这里只给数据。
   Widget _buildDeckTile(BuildContext context, Deck deck, int index, List<Deck> visible) {
-    final ThemeData theme = Theme.of(context);
-    final bool selected = _selectedDeckIds.contains(deck.id);
-    final Widget tile = DeckTile(
-      deckId: deck.id,
-      title: deck.title,
-      cardCount: deck.cardCount,
-      color: deck.color,
-      // 编辑态里点格子 = 选中/取消选中，不打开详情（免得拖到一半手滑跳走）。
-      onTap: _editing
-          ? () => _toggleDeckSelection(deck.id)
-          : () {
-              _exitEdit();
-              context.push('/deck/${deck.id}');
-            },
-    );
-    // 拖动被选中的那一张 = 拖动整批；拖没被选中的只拖它自己。
-    final List<String> dragIds = selected && _selectedDeckIds.isNotEmpty
-        ? <String>[
-            for (final Deck item in visible)
-              if (_selectedDeckIds.contains(item.id)) item.id,
-          ]
-        : <String>[deck.id];
-    final List<Deck> dragDecks = <Deck>[
-      for (final String id in dragIds)
-        for (final Deck item in visible)
-          if (item.id == id) item,
-    ];
-    return ShelfDropTarget(
-      accept: (ShelfDragItem item) => (_editing || _draggingIds.isNotEmpty) && !item.isFolder,
-      onDrop: (ShelfDragItem item) => _reorderTo(item.ids, index, visible),
-      child: DraggableShelfTile(
-        item: ShelfDragItem(ids: dragIds, kind: ShelfItemKind.deck),
-        // 拖起来时手指上是一摞封面（多选就是选中的那几张叠在一起）。
-        feedback: DeckStackDragFeedback(decks: dragDecks),
-        longPress: !_editing,
-        onDragStarted: () => _startDrag(dragIds),
-        onDragEnded: _endDrag,
-        child: Stack(
-          children: <Widget>[
-            tile,
-            if (selected)
-              Positioned(
-                top: 4,
-                left: 4,
-                child: Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 20),
-              ),
-            if (_draggingIds.contains(deck.id))
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    key: const ValueKey<String>('deck_drag_mask'),
-                    decoration: BoxDecoration(
-                      // 拖起来时被带走的格子压黑，一眼看出「这一批正在被搬」。
-                      color: theme.colorScheme.scrim.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+    return ShelfDeckTile(
+      deck: deck,
+      index: index,
+      visible: visible,
+      selectedIds: _selectedDeckIds,
+      draggingIds: _draggingIds,
+      editing: _editing,
+      onOpen: () {
+        _exitEdit();
+        context.push('/deck/${deck.id}');
+      },
+      onSelect: () => _toggleDeckSelection(deck.id),
+      onDragStarted: _startDrag,
+      onDragEnded: _endDrag,
+      onReorder: _reorderTo,
     );
   }
 
@@ -776,49 +730,15 @@ class _ShelfTopBar extends StatelessWidget {
           ),
           // 搜索框整体是一个圆角容器：放大镜 → 输入区。
           Expanded(
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Row(
-                children: <Widget>[
-                  const SizedBox(width: 10),
-                  Icon(Icons.search, size: 18, color: theme.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: TextField(
-                      key: const ValueKey<String>('shelf_search_field'),
-                      controller: searchController,
-                      focusNode: searchFocus,
-                      onChanged: onKeywordChanged,
-                      textInputAction: TextInputAction.search,
-                      // 提示文字用 12 号、强制一行：整句「搜索文件夹，卡片集和卡片」
-                      // 在 360dp 窄屏也要完整显示，不能被截断或折行。
-                      style: theme.textTheme.bodyMedium,
-                      decoration: InputDecoration(
-                        hintText: AppStrings.searchHint,
-                        hintMaxLines: 1,
-                        hintStyle: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        isDense: true,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                  if (hasKeyword)
-                    IconButton(
-                      key: const ValueKey<String>('shelf_search_clear'),
-                      tooltip: AppStrings.actionClear,
-                      onPressed: onClearKeyword,
-                      icon: const Icon(Icons.close, size: 18),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                ],
-              ),
+            child: ShelfSearchBox(
+              controller: searchController,
+              focusNode: searchFocus,
+              fieldKey: const ValueKey<String>('shelf_search_field'),
+              clearKey: const ValueKey<String>('shelf_search_clear'),
+              hintText: AppStrings.searchHint,
+              hasKeyword: hasKeyword,
+              onChanged: onKeywordChanged,
+              onClear: onClearKeyword,
             ),
           ),
           // 编辑态里「+」的位置换成「完成」；选中了就先把数量说出来
