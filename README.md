@@ -41,7 +41,7 @@ CardSharp 不是又一个 Anki 克隆。
 - 📅 **长期学习计划** — Agent 规划 7 天任务、每日推送、进度追踪
 - 💬 **知识库答疑** — 混合检索 + 引用式流式回答
 
-> 不做：卡片社区、AI 配图、桌面端 / Web 制卡台、多人协作。详见 [MVP 范围外](docs/02-MVP需求文档.md#8-mvp-范围外明确不做)。
+> 不做：卡片社区、AI 配图、桌面端 / Web 制卡台、多人协作。详见 [MVP 范围外](docs/01-需求.md#6-mvp-范围外)。
 
 ---
 
@@ -55,7 +55,7 @@ CardSharp 不是又一个 Anki 克隆。
 | AI | OpenAI 兼容协议（DeepSeek / Qwen）· bge-m3 自托管嵌入 |
 | 工程 | uv · ruff · mypy · pytest · GitHub Actions |
 
-选型理由见 [设计文档 · 技术栈选型](docs/03-MVP设计文档.md#2-技术栈选型)。
+选型理由见 [设计文档 · 技术栈选型](docs/02-设计.md#2-技术栈与关键决策)。
 
 ---
 
@@ -105,7 +105,7 @@ make check      # 提交前完整检查
 
 ```
 CardSharp/
-├── docs/              # 需求与设计文档（事实源）
+├── docs/              # 3 份事实文档：需求 / 设计（含决策记录）/ 工程规范
 ├── backend/           # FastAPI + LangGraph
 │   └── app/
 │       ├── routers/   # HTTP 层
@@ -129,12 +129,12 @@ CardSharp/
 
 | 文档 | 内容 |
 | --- | --- |
-| [项目提案](docs/00-项目提案.md) | 问题定义与功能设想 |
-| [MVP 设计草案](docs/01-MVP设计草案.md) | 早期草稿（已被取代，保留追溯） |
-| [MVP 需求文档](docs/02-MVP需求文档.md) | 范围、用户故事、验收标准、指标、里程碑 |
-| [MVP 设计文档](docs/03-MVP设计文档.md) | 架构、数据模型、模块与接口设计 |
-| [AGENTS.md](AGENTS.md) | AI 编码代理工作指南 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 人类贡献者协作规范 |
+| [AGENTS.md](AGENTS.md) | AI 编码代理的唯一入口：红线、门禁、常见坑 |
+| [需求文档](docs/01-需求.md) | 做什么：范围、功能需求、验收、指标、里程碑 |
+| [设计文档](docs/02-设计.md) | 怎么做：架构、数据模型、接口、移动端实现口径、界面 tokens（§11） |
+| [工程规范](docs/03-工程规范.md) | 怎么写：分层、命名、测试、门禁、环境坑、PR 流程 |
+
+> 决策记录（为什么这么定）不单独成文，见[设计 §13](docs/02-设计.md)。
 
 ---
 
@@ -153,7 +153,7 @@ CardSharp/
 
 | 限制 | 说明 |
 | --- | --- |
-| `sqlite3` 原生库 | 无法访问 GitHub Release CDN，已改用系统 SQLite（`source: system`） |
+| `sqlite3` 原生库 | 走 GitHub Release 被墙，`mobile/pubspec.yaml` 里用 `url_pattern` 指向镜像（见工程规范 §12.1） |
 | `riverpod_lint` | 与 Riverpod 3.5 版本冲突，暂未启用 |
 | 仅移动端 | 桌面 / Web 制卡台**明确不做**（见需求文档 §2.4） |
 
@@ -161,7 +161,7 @@ CardSharp/
 
 ## 贡献
 
-欢迎贡献！请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+欢迎贡献！先读 [AGENTS.md](AGENTS.md) 与 [工程规范 §15 提 PR](docs/03-工程规范.md#15-提-pr-与合并)。
 
 ```bash
 git switch -c feat/your-feature

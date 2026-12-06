@@ -1,6 +1,6 @@
 # CardSharp 开发者命令
 #
-# Windows 用户若无 make，可直接执行对应命令（见 CONTRIBUTING.md）。
+# Windows 用户若无 make，可直接执行对应命令（见 工程规范 §15）。
 # 所有目标均在仓库根目录执行。
 
 SHELL := /bin/bash

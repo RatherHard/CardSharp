@@ -19,7 +19,7 @@ make check
 ## 影响面
 
 - [ ] 数据库 Schema 变更（含迁移文件）
-- [ ] API 契约变更（需同步 `docs/03-MVP设计文档.md`）
+- [ ] API 契约变更（需同步 `docs/02-设计.md`）
 - [ ] 破坏性变更（需在提交 footer 写 `BREAKING CHANGE:`）
 - [ ] 需要更新环境变量（需同步 `backend/.env.example`）
 
@@ -30,4 +30,4 @@ make check
 - [ ] 无调试残留（`print` / `debugPrint` / `TODO`）
 - [ ] 无硬编码密钥
 - [ ] 分层未被破坏（`routers → services → domain`）
-- [ ] 提交信息符合 [Conventional Commits](CONTRIBUTING.md#4-提交信息规范)
+- [ ] 提交信息符合 [Conventional Commits](../docs/03-工程规范.md#11-git-与分支)

@@ -4,7 +4,8 @@
 # 启用（每个 clone 各一次）：git config core.hooksPath .githooks
 # 已经超过 20 KB 的历史文件（deck_detail_page.dart 等）不拦，只打提醒：
 # 否则这些文件以后每改一次都提交不了，本末倒置。
-# 生成代码、锁文件、资源与构建产物不在检查范围。
+# 生成代码、锁文件、资源与构建产物不在检查范围；
+# 说明文档（*.md）是给人读的，不受代码可读性门槛约束，也豁免。
 set -u
 
 LIMIT_KB=20
@@ -14,6 +15,7 @@ failed=0
 is_skipped() {
   case "$1" in
     *.g.dart | *.freezed.dart | pubspec.lock) return 0 ;;
+    *.md | *.mdx) return 0 ;;
     assets/* | */assets/* | build/* | */build/*) return 0 ;;
   esac
   return 1
